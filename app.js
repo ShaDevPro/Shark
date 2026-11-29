@@ -147,7 +147,7 @@ function voiceRecognitionError(error) {
     case 'audio-capture': return t('Aucun microphone actif n’a été détecté. Branchez un microphone et vérifiez les autorisations du navigateur.');
     case 'network': return t('Le service de reconnaissance vocale du navigateur est indisponible. Vérifiez votre connexion ou réessayez plus tard.');
     case 'language-not-supported': return t('Cette langue n’est pas prise en charge par le service vocal de ce navigateur.');
-    default: return t('Le chat vocal a rencontré une erreur.');
+    default: return t('Le navigateur n’a pas pu reconnaître la commande vocale. Relancez le chat ou essayez un autre navigateur.');
   }
 }
 function startVoiceListening() {
