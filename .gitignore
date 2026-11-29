@@ -1,0 +1,41 @@
+# Dependencies and local package-manager caches
+**/node_modules/
+**/.npm/
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.example.*
+
+# Local application data and deployment state
+/server/data/
+**/.vercel/
+
+# Build output and generated mobile artifacts
+**/dist/
+**/coverage/
+**/.gradle/
+**/android/app/build/
+**/ios/DerivedData/
+*.apk
+*.aab
+*.ipa
+
+# Local audit output
+/.mobile-export-smoke/
+/.mobile-export-smoke.zip
+/.responsive-audit.mjs
+
+# Separate reference project; keep it out of Shark's repository
+/builder-main/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.log
+
