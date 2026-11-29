@@ -46,6 +46,8 @@ const state = {
   voiceHandsFree: false,
   voiceTarget: 'homePrompt',
   voiceRecognition: null,
+  voiceRestartTimer: null,
+  voiceStartFailures: 0,
   voiceAwaitingResponse: false,
   voiceSessionBase: '',
 };
@@ -124,17 +126,36 @@ function updateVoiceButtons() {
 }
 function stopVoiceSession() {
   state.voiceHandsFree = false; state.voiceAwaitingResponse = false;
+  clearTimeout(state.voiceRestartTimer); state.voiceRestartTimer = null;
+  state.voiceStartFailures = 0;
   try { state.voiceRecognition?.stop(); } catch {}
   state.voiceRecognition = null;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   updateVoiceButtons();
+}
+function scheduleVoiceListening(delay = 300) {
+  clearTimeout(state.voiceRestartTimer);
+  state.voiceRestartTimer = setTimeout(() => {
+    state.voiceRestartTimer = null;
+    startVoiceListening();
+  }, delay);
+}
+function voiceRecognitionError(error) {
+  switch (error) {
+    case 'not-allowed': return t('Autorisez le micro dans votre navigateur pour utiliser le chat vocal.');
+    case 'service-not-allowed': return t('Le service vocal est bloqué par le navigateur ou l’appareil.');
+    case 'audio-capture': return t('Aucun microphone actif n’a été détecté. Branchez un microphone et vérifiez les autorisations du navigateur.');
+    case 'network': return t('Le service de reconnaissance vocale du navigateur est indisponible. Vérifiez votre connexion ou réessayez plus tard.');
+    case 'language-not-supported': return t('Cette langue n’est pas prise en charge par le service vocal de ce navigateur.');
+    default: return t('Le chat vocal a rencontré une erreur.');
+  }
 }
 function startVoiceListening() {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!state.voiceHandsFree || state.voiceAwaitingResponse || state.busy || state.voiceRecognition || !Recognition) return;
   let recognition;
   try { recognition = new Recognition(); }
-  catch { stopVoiceSession(); toast(t('Le chat vocal a rencontré une erreur.')); return; }
+  catch { stopVoiceSession(); toast(t('Le navigateur n’a pas pu démarrer l’écoute. Vérifiez les réglages du microphone, puis réessayez.')); return; }
   state.voiceRecognition = recognition;
   recognition.lang = ({ fr: 'fr-FR', en: 'en-US', ar: 'ar-SA' })[getLanguage()] || 'fr-FR';
   recognition.continuous = false; recognition.interimResults = true; recognition.maxAlternatives = 1;
@@ -142,15 +163,14 @@ function startVoiceListening() {
   state.voiceSessionBase = field?.value.trim() ? `${field.value.trim()} ` : '';
   let transcript = '';
   recognition.onresult = (event) => {
+    state.voiceStartFailures = 0;
     transcript = [...event.results].map((result) => result[0]?.transcript || '').join(' ').trim();
     if (field) field.value = `${state.voiceSessionBase}${transcript}`.trimStart();
   };
   recognition.onerror = (event) => {
-    if (['not-allowed', 'service-not-allowed'].includes(event.error)) {
-      stopVoiceSession(); toast(t('Autorisez le micro dans votre navigateur pour utiliser le chat vocal.'));
-    } else if (!['no-speech', 'aborted'].includes(event.error)) {
-      stopVoiceSession(); toast(t('Le chat vocal a rencontré une erreur.'));
-    }
+    if (['no-speech', 'aborted'].includes(event.error)) return;
+    const message = voiceRecognitionError(event.error);
+    stopVoiceSession(); toast(message);
   };
   recognition.onend = () => {
     if (state.voiceRecognition === recognition) state.voiceRecognition = null;
@@ -159,31 +179,38 @@ function startVoiceListening() {
       const form = field?.closest('form');
       state.voiceAwaitingResponse = true;
       form?.requestSubmit();
-    } else setTimeout(startVoiceListening, 300);
+    } else scheduleVoiceListening(300);
   };
-  try { recognition.start(); }
-  catch { state.voiceRecognition = null; setTimeout(startVoiceListening, 500); }
+  try { recognition.start(); state.voiceStartFailures = 0; }
+  catch (error) {
+    state.voiceRecognition = null;
+    state.voiceStartFailures += 1;
+    if (state.voiceStartFailures < 3 && state.voiceHandsFree) scheduleVoiceListening(400 * state.voiceStartFailures);
+    else { stopVoiceSession(); toast(error?.name === 'NotAllowedError'
+      ? t('Autorisez le micro dans votre navigateur pour utiliser le chat vocal.')
+      : t('Le navigateur n’a pas pu démarrer l’écoute. Vérifiez les réglages du microphone, puis réessayez.')); }
+  }
 }
 function toggleVoiceSession(target) {
   if (state.voiceHandsFree) { stopVoiceSession(); return; }
   if (!window.isSecureContext) { toast(t('Le chat vocal nécessite une connexion sécurisée.')); return; }
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Recognition) { toast(t('Le chat vocal n’est pas disponible dans ce navigateur.')); return; }
-  state.voiceHandsFree = true; state.voiceTarget = target; state.voiceAwaitingResponse = false;
+  state.voiceHandsFree = true; state.voiceTarget = target; state.voiceAwaitingResponse = false; state.voiceStartFailures = 0;
   updateVoiceButtons(); startVoiceListening();
 }
 function speakVoiceReply(text) {
   if (!state.voiceHandsFree) return;
   state.voiceAwaitingResponse = false;
   const cleanText = String(text || '').replace(/```[\s\S]*?```/g, ' ').replace(/[`*_#>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 1800);
-  if (!cleanText || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) { setTimeout(startVoiceListening, 300); return; }
+  if (!cleanText || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) { scheduleVoiceListening(300); return; }
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(cleanText);
   utterance.lang = ({ fr: 'fr-FR', en: 'en-US', ar: 'ar-SA' })[getLanguage()] || 'fr-FR';
-  utterance.onend = () => { if (state.voiceHandsFree) setTimeout(startVoiceListening, 250); };
-  utterance.onerror = () => { if (state.voiceHandsFree) setTimeout(startVoiceListening, 300); };
+  utterance.onend = () => { if (state.voiceHandsFree) scheduleVoiceListening(250); };
+  utterance.onerror = () => { if (state.voiceHandsFree) scheduleVoiceListening(300); };
   try { speechSynthesis.speak(utterance); }
-  catch { setTimeout(startVoiceListening, 300); }
+  catch { scheduleVoiceListening(300); }
 }
 function takeAttachmentPayload(attachments) {
   return (attachments || []).map(({ name, type, size, dataUrl }) => ({
@@ -1052,3 +1079,4 @@ window.addEventListener('hashchange', route);
   if (new URLSearchParams(location.search).has('verify')) { $('#verifyModal').classList.add('open'); icon(); }
   else route();
 })();
+

@@ -8,6 +8,7 @@
 !.env.example
 !.env.*.example
 !.env.example.*
+/TokenGit.txt
 
 # Local application data and deployment state
 /server/data/
@@ -38,3 +39,4 @@ Desktop.ini
 .idea/
 .vscode/
 *.log
+

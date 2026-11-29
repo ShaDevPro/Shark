@@ -14,6 +14,11 @@ const messages = {
     'Le chat vocal n’est pas disponible dans ce navigateur.': 'Voice chat is not available in this browser.',
     'Autorisez le micro dans votre navigateur pour utiliser le chat vocal.': 'Allow microphone access in your browser to use voice chat.',
     'Le chat vocal a rencontré une erreur.': 'Voice chat encountered an error.', 'Le chat vocal nécessite une connexion sécurisée.': 'Voice chat requires a secure connection.',
+    'Le service vocal est bloqué par le navigateur ou l’appareil.': 'Voice recognition is blocked by the browser or device.',
+    'Aucun microphone actif n’a été détecté. Branchez un microphone et vérifiez les autorisations du navigateur.': 'No active microphone was detected. Connect a microphone and check your browser permissions.',
+    'Le service de reconnaissance vocale du navigateur est indisponible. Vérifiez votre connexion ou réessayez plus tard.': 'The browser’s speech recognition service is unavailable. Check your connection or try again later.',
+    'Cette langue n’est pas prise en charge par le service vocal de ce navigateur.': 'This language is not supported by this browser’s speech service.',
+    'Le navigateur n’a pas pu démarrer l’écoute. Vérifiez les réglages du microphone, puis réessayez.': 'The browser could not start listening. Check your microphone settings and try again.',
     'Modèle ajusté pour analyser les images.': 'Switched to a model that can analyze images.',
     'Lecture du fichier impossible.': 'Could not read this file.', 'Le modèle disponible ne peut pas analyser les photos.': 'The available model cannot analyze photos.',
     'Pièce jointe invalide ou trop volumineuse.': 'This attachment is invalid or too large.', 'La taille totale des pièces jointes dépasse 2,7 Mo.': 'Attachments exceed the 2.7 MB total size limit.',
@@ -95,6 +100,11 @@ const messages = {
     'Le chat vocal n’est pas disponible dans ce navigateur.': 'المحادثة الصوتية غير متاحة في هذا المتصفح.',
     'Autorisez le micro dans votre navigateur pour utiliser le chat vocal.': 'اسمح للمتصفح باستخدام الميكروفون لتفعيل المحادثة الصوتية.',
     'Le chat vocal a rencontré une erreur.': 'حدث خطأ في المحادثة الصوتية.', 'Le chat vocal nécessite une connexion sécurisée.': 'تتطلب المحادثة الصوتية اتصالاً آمناً.',
+    'Le service vocal est bloqué par le navigateur ou l’appareil.': 'تم حظر خدمة التعرف على الصوت من المتصفح أو الجهاز.',
+    'Aucun microphone actif n’a été détecté. Branchez un microphone et vérifiez les autorisations du navigateur.': 'لم يتم العثور على ميكروفون نشط. صِل ميكروفوناً وتحقق من أذونات المتصفح.',
+    'Le service de reconnaissance vocale du navigateur est indisponible. Vérifiez votre connexion ou réessayez plus tard.': 'خدمة التعرف على الصوت في المتصفح غير متاحة. تحقق من اتصالك أو حاول لاحقاً.',
+    'Cette langue n’est pas prise en charge par le service vocal de ce navigateur.': 'خدمة الصوت في هذا المتصفح لا تدعم هذه اللغة.',
+    'Le navigateur n’a pas pu démarrer l’écoute. Vérifiez les réglages du microphone, puis réessayez.': 'تعذر على المتصفح بدء الاستماع. تحقق من إعدادات الميكروفون ثم حاول مجدداً.',
     'Modèle ajusté pour analyser les images.': 'تم التبديل إلى نموذج قادر على تحليل الصور.',
     'Lecture du fichier impossible.': 'تعذرت قراءة هذا الملف.', 'Le modèle disponible ne peut pas analyser les photos.': 'النموذج المتاح لا يستطيع تحليل الصور.',
     'Pièce jointe invalide ou trop volumineuse.': 'هذا المرفق غير صالح أو كبير جداً.', 'La taille totale des pièces jointes dépasse 2,7 Mo.': 'تتجاوز المرفقات الحد الإجمالي البالغ 2.7 ميغابايت.',
@@ -275,3 +285,4 @@ window.addEventListener('languagechange', () => {
 export const t = (value) => translateText(String(value), language);
 export const getLanguage = () => language;
 export const setLocale = setLanguage;
+
