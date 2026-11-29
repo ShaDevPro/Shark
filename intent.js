@@ -1,0 +1,75 @@
+const normalize = (text) => String(text || '')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[\u064b-\u065f\u0670]/g, '')
+  .replace(/[أإآٱ]/g, 'ا')
+  .replace(/ى/g, 'ي')
+  .toLocaleLowerCase('fr')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+const product = /\b(apps?|applications?|sites?|website|web app|pages?|interfaces?|outils?|jeux?|portfolios?|calculatrices?|dashboards?|tableaux de bord)\b/;
+const arabicProduct = /(?:تطبيق|موقع|صفحة|واجهة|أداة|لعبة|محفظة أعمال|حاسبة|لوحة تحكم|منصة)/;
+const greeting = /^(bonjour|salut|coucou|bonsoir|hello|hi|hey|yo|مرحبا|مرحباً|اهلا|اهلاً|السلام عليكم)(?:\s+shark)?$/;
+const questionLead = /^(comment|pourquoi|qu'est-ce|qu'est ce|c'est quoi|que fait|quel|quelle|quels|quelles|est-ce que|est ce que|peux-tu|peux tu|tu peux|can you|what|how|why|who|explique|explique-moi|parle-moi|dis-moi)\b/;
+const questionLeadArabic = /^(?:كيف|لماذا|ما|ماذا|هل|من|اشرح|ما هو|ما هي)/;
+const directBuild = /^(?:cre(?:e|er)(?:-moi)?|constru(?:is|ire)(?:-moi)?|developpe(?:r|-moi)?|genere(?:r)?|concois|concevoir|fabrique(?:r)?|realise(?:r)?|fais-moi|(?:build|create|make|design|develop|generate)(?:\s+me)?)\b/;
+const directBuildArabic = /^(?:انشئ|انشي|اصنع|ابن|ابني|طور|صمم|قم بانشاء|اعمل لي)/;
+const politeBuild = /^(?:(?:peux-tu|peux tu|tu peux|could you|can you)(?:\s+me)?|est-ce que tu peux|est ce que tu peux)\s+(?:creer|construire|developper|generer|faire|concevoir|build|create|make|design|develop|generate)\b/;
+const politeBuildArabic = /^(?:هل يمكنك|ممكن|تقدر|هل تستطيع)(?:\s+ان)?\s+(?:تنشئ|انشئ|تبني|تصمم|تطور|تعمل)/;
+const editAction = /^(?:ajoute|ajouter|ajoutons|modifie|modifier|change|changer|remplace|remplacer|supprime|supprimer|enleve|enlever|corrige|corriger|ameliore|ameliorer|optimise|optimiser|rends|rendre|utilise|utiliser|ajuste|ajuster|mets|mettre|add|change|update|remove|delete|fix|improve|replace|use|make)\b/;
+const editActionArabic = /^(?:اضف|عدل|غير|استبدل|احذف|حسن|اصلح|اجعل|استخدم)/;
+const politeEdit = /^(?:(?:peux-tu|peux tu|tu peux|could you|can you)(?:\s+me)?|est-ce que tu peux|est ce que tu peux)\s+(?:ajouter|modifier|changer|remplacer|supprimer|enlever|corriger|ameliorer|optimiser|add|change|update|remove|fix|improve|replace|make)\b/;
+const wantsProject = /^(?:je veux|je souhaite|j'aimerais|je voudrais|i want)\s+(?:(?:que tu\s+)?(?:creer|construire|developper|generer|concevoir|faire)\s+)?(?:un|une|mon|ma|mes|des|a|an|the|app|application|site|website|page|interface|outil|jeu|portfolio|calculatrice|dashboard)\b/;
+const wantsProjectArabic = /^(?:اريد|ارغب|اتمنى)(?:\s+(?:ان|في|لي))?(?:\s+(?:انشئ|انشاء|ابني|بناء|اصمم|تصميم|اطور|تطوير))?\s*(?:لي\s*)?(?:تطبيق|موقع|صفحة|واجهة|اداة|لعبة|منصة)/;
+const productStart = /^(?:a|an|the|un|une|mon|ma|mes|des|le|la|l')?\s*(?:apps?|applications?|sites?|website|web app|pages?|interfaces?|outils?|jeux?|portfolios?|calculatrices?|dashboards?|tableaux de bord)\b/;
+const productStartArabic = /^(?:تطبيق|موقع|صفحة|واجهة|أداة|لعبة|محفظة أعمال|حاسبة|لوحة تحكم|منصة)/;
+
+/** True only when the message asks Shark to produce a web project. */
+export function isProjectPrompt(text, { existingProject = false } = {}) {
+  const prompt = normalize(text).replace(/^(bonjour|salut|coucou|bonsoir|hello|hi|hey|yo|bonjour shark|salut shark|مرحبا|مرحباً|السلام عليكم)[\s,!.:-]*/i, '').trim();
+  if (!prompt) return false;
+  if (existingProject && (editAction.test(prompt) || politeEdit.test(prompt) || editActionArabic.test(prompt))) return true;
+  if (!product.test(prompt) && !arabicProduct.test(prompt)) return false;
+
+  const hasDetailedBuild = /\b(avec|pour|qui|permet|incluant|comprenant|inclus|featuring|with|for)\b/.test(prompt)
+    || /(?:مع|الذي|التي|يسمح|يتضمن|يحتوي)/.test(prompt) || prompt.length > 48;
+  const isPoliteBuild = (politeBuild.test(prompt) || politeBuildArabic.test(prompt))
+    && (hasDetailedBuild || product.test(prompt) || arabicProduct.test(prompt));
+  if ((questionLead.test(prompt) || questionLeadArabic.test(prompt)) && !isPoliteBuild && !politeEdit.test(prompt) && !directBuild.test(prompt) && !directBuildArabic.test(prompt)) return false;
+  if (/\b(comment|pourquoi|comprendre|expliquer|savoir)\b/.test(prompt) && !isPoliteBuild && !directBuild.test(prompt)) return false;
+  if (/[?؟]$/.test(prompt) && !directBuild.test(prompt) && !directBuildArabic.test(prompt) && !isPoliteBuild && !wantsProject.test(prompt) && !wantsProjectArabic.test(prompt)) return false;
+  if (directBuild.test(prompt) || directBuildArabic.test(prompt) || isPoliteBuild || wantsProject.test(prompt) || wantsProjectArabic.test(prompt)) return true;
+  return productStart.test(prompt) || productStartArabic.test(prompt);
+}
+
+/** Distinguishes a native mobile app request from a responsive mobile website. */
+export function isMobileProjectPrompt(text) {
+  const prompt = normalize(text);
+  const explicitMobileApp = /(?:\b(?:app|application|application native|native app|mobile app|mobile application|iphone app|ipad app|android app|ios app)\b.{0,32}\b(?:mobile|native|android|ios|iphone|ipad|apk|ipa)\b|\b(?:mobile|native|android|ios|iphone|ipad|apk|ipa)\b.{0,32}\b(?:app|application)\b|\b(?:apk|ipa|pwa)\b)/;
+  if (explicitMobileApp.test(prompt)) return true;
+  if (/(?:تطبيق|برنامج).{0,28}(?:هاتف|موبايل|جوال|اندرويد|ايفون|ios|apk|ipa)|(?:هاتف|موبايل|جوال|اندرويد|ايفون|ios|apk|ipa).{0,28}(?:تطبيق|برنامج)/.test(prompt)) return true;
+  return false;
+}
+
+/** Short no-cost replies for visitors who have not signed in yet. */
+export function localConversationReply(text) {
+  const prompt = normalize(text).replace(/[.!?…]+$/g, '').trim();
+  if (greeting.test(prompt)) {
+    if (/[\u0600-\u06ff]/.test(prompt)) return 'مرحباً! أنا Shark. صِف التطبيق أو الموقع الذي تريد إنشاءه وسأجهّز لك نسخة أولى متكاملة.';
+    return /^(hello|hi|hey|yo)/.test(prompt)
+      ? 'Hello! I’m Shark. Describe the app or website you have in mind and I’ll build a complete first version.'
+      : 'Bonjour ! Je suis Shark. Décris l’app ou le site que tu veux créer, et je prépare une première version complète.';
+  }
+  if (/^(merci|merci beaucoup|thanks|thank you|شكرا|شكراً|شكرا جزيلا)$/.test(prompt)) {
+    if (/^(thanks|thank you)$/.test(prompt)) return 'You’re welcome. Describe your next project whenever you’re ready.';
+    if (/[\u0600-\u06ff]/.test(prompt)) return 'على الرحب والسعة. صِف مشروعك التالي متى أردت.';
+    return 'Avec plaisir. Quand tu veux, décris simplement ton prochain projet.';
+  }
+  if (/(ماذا يمكنك ان تفعل|ماذا تستطيع|مساعدة|ساعدني)/.test(prompt)) return 'أحوّل وصفك إلى موقع أو تطبيق ويب متكامل. يمكنك بعد ذلك تحسينه في المحادثة وتنزيل ملفات المشروع بصيغة ZIP.';
+  if (/^(what can you do|help)$/.test(prompt)) return 'I turn your description into a complete website or web app. Then you can refine it in chat and download the source as a ZIP.';
+  if (/^(que peux-tu faire|que peux tu faire|tu fais quoi|aide|help|what can you do)$/.test(prompt)) {
+    return 'Je transforme une description en site ou en application web complète. Ensuite, tu peux l’affiner dans le chat et télécharger le code source en ZIP.';
+  }
+  return '';
+}

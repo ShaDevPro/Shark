@@ -1,0 +1,4 @@
+@echo off
+setlocal
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='SilentlyContinue'; $targets=@(@{Port=3000; Pattern='serve.*-l 3000'; Label='Interface web'},@{Port=3001; Pattern='src/server\.js'; Label='Backend'}); foreach($target in $targets){$owners=Get-NetTCPConnection -LocalPort $target.Port -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique; if(!$owners){Write-Host ($target.Label + ' deja arrete.'); continue}; foreach($owner in $owners){$process=Get-CimInstance Win32_Process -Filter ('ProcessId={0}' -f $owner); if($process.CommandLine -match $target.Pattern){Stop-Process -Id $owner -Force -ErrorAction SilentlyContinue; Write-Host ($target.Label + ' arrete (port ' + $target.Port + ').')}else{Write-Host ('Port ' + $target.Port + ' utilise par un autre programme; ignore.')}}}"
+endlocal
