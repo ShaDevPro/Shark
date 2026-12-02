@@ -118,3 +118,7 @@ Adapted templates, bundled assets, fonts, and dependencies retain their own copy
 ## Acknowledgements
 
 The website starter templates include adaptations from [Puter AI Builder](https://github.com/HeyPuter/builder). Their Apache 2.0 license and third-party notices are included with the templates. Shark's architecture and native Android workflows are developed separately.
+
+---
+
+Copyright © 2026 SHA dev.

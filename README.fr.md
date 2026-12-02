@@ -118,3 +118,7 @@ Les modèles adaptés, ressources intégrées, polices et dépendances conserven
 ## Remerciements
 
 Les modèles de sites incluent des adaptations de [Puter AI Builder](https://github.com/HeyPuter/builder). Leur licence Apache 2.0 et leurs notices tierces sont incluses avec les modèles. L’architecture de Shark et ses parcours Android natifs sont développés séparément.
+
+---
+
+Copyright © 2026 SHA dev.
