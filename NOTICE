@@ -1,0 +1,6 @@
+Shark
+Copyright 2026 The Shark contributors
+
+This distribution includes adapted website templates, browser assets, fonts, and other components with their own copyright and license terms. Preserve the notices shipped with each component.
+
+For adapted website templates, see server/src/templates/reference/NOTICE.md and the corresponding THIRD_PARTY_NOTICES.md files under server/src/templates/reference/ and backend/src/templates/reference/. Shark's Apache License 2.0 does not replace or override those third-party licenses.

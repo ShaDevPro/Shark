@@ -1,60 +1,120 @@
-# Shark
+<div align="center">
+  <img src="shark-logo.png" width="88" alt="Shark logo">
+  <h1>Shark</h1>
+  <p><strong>A local-first AI app builder for the web and Android.</strong></p>
+  <p>Describe the product you want. Shark turns it into a real project you can inspect, edit, preview, build, and export.</p>
+  <p>
+    <a href="README.fr.md">Français</a>
+    ·
+    <a href="CONTRIBUTING.md">Contribute</a>
+    ·
+    <a href="docs/SHARK_MATURITY_ROADMAP.md">Roadmap</a>
+  </p>
+  <p>
+    <img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache--2.0-2f6f9f?style=flat-square">
+    <img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-d9822b?style=flat-square">
+    <img alt="Node.js 20.19 or 22.12+" src="https://img.shields.io/badge/Node.js-20.19%20%7C%2022.12%2B-339933?logo=node.js&logoColor=white&style=flat-square">
+  </p>
+</div>
 
-Shark is an autonomous vibe-coding builder. Describe the result you want; the model fills in reasonable missing details and generates the project without asking a follow-up questionnaire. The workspace stores a web project as multiple HTML, CSS, and JavaScript files, shows a file tree, previews the bundled app, and exports the source as ZIP.
+> **Project status: early development.** Shark is evolving quickly. Web and Android workflows are usable for local development, but preview, generated code, and mobile builds still need human review before production use. iOS packaging is not available yet.
 
-## Local development
+## What Shark does
 
-The `server/` backend stores accounts and projects in local JSON files, so it requires no PostgreSQL service.
+Shark is a local-first app-building workspace with an AI agent, a real project tree, a code view, previews, build tools, and downloadable source. The goal is to keep the generated project visible and editable throughout the process.
 
-1. Install Node.js 20.16+ or 22.3+.
-2. On Windows, run `demarrer-serveurs.bat`; it installs missing dependencies, creates `server/.env` from the example, and starts the app. On first launch, Shark opens a setup assistant to check the machine, connect an AI provider, and discover its available chat models.
-3. On other systems, copy `server/env.example` to `server/.env`, then run `cd server`, `npm install`, and `npm run dev`. Choose a provider and add its key through Shark’s local setup screen; a provider API is not preconfigured.
-4. Open `http://localhost:3001`; the local server serves the UI and API together. If you are actively editing the root frontend files, optionally run `npx serve . -l 3000` from a second terminal and open `http://localhost:3000`.
+- **Build web apps:** generate and modify multi-file projects, inspect the file tree, preview the app, select an element for a targeted change, and export the full source as a ZIP.
+- **Build native Android apps:** generate Kotlin and Jetpack Compose project structures, compile a debug APK, install it on a local Android emulator, and interact with the running app.
+- **Create web backends:** generate a separate Node.js and Express backend with routes, configuration examples, and database setup where the request calls for it. Generated backend code is source code; Shark's web preview does not run or deploy that backend.
+- **Choose an AI provider:** configure a provider in Shark's local settings instead of depending on a preconfigured vendor.
+- **Work in your language:** the Shark interface supports French, English, and Arabic, including right-to-left layout.
 
-During local development, `DEV_EMAIL_LINKS=true` displays a local test link in the interface; it does not send an email. This preview is disabled in production. Real email delivery uses SMTP; configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, and `FRONTEND_URL`.
+## Current capabilities
 
-The account system is implemented by Shark's backend with email and password. New accounts remain locked until the user confirms a one-time link that expires after 24 hours. No Google or social sign-in provider is used.
+| Area | Available now | Status |
+| --- | --- | --- |
+| Web projects | Multi-file generation and edits, preview, interactive element selection, version history, complete source ZIP | Experimental |
+| Android native | Kotlin and Compose sources, Gradle project, debug APK build, local emulator controls and logs | Experimental; Windows setup required |
+| Web to Android | Capacitor source export and local APK build | Experimental |
+| AI providers | OpenAI, Anthropic, Gemini, xAI, NVIDIA NIM, OpenRouter, Groq, Mistral, DeepSeek, Together AI, Fireworks, Cerebras, SambaNova, Perplexity, DeepInfra, Hugging Face, Ollama, LM Studio, and custom OpenAI-compatible endpoints | Local server |
+| iOS / IPA | iOS requests receive a translated “Coming soon” response | Not available |
+| Hosted app publishing | Shark can publish project source to a GitHub repository; it does not provide production hosting for generated apps | Partial |
 
-## AI providers
+A successful build does not guarantee that an app is ready to ship. Review generated source, test the user flows, and use production credentials and signing keys only in your own release pipeline.
 
-The local `server/` supports OpenAI, Anthropic Claude, Google Gemini, NVIDIA NIM, OpenRouter, Groq, Mistral, DeepSeek, xAI, Together AI, Fireworks AI, Cerebras, SambaNova, Perplexity, DeepInfra, Hugging Face, Ollama, LM Studio, and custom OpenAI-compatible endpoints. Model lists are discovered from the selected provider and can be refreshed by saving the local setup again. Claude and Gemini use their native streaming APIs, xAI uses its Responses API, and the other integrations use the OpenAI-compatible chat API. Provider integrations are isolated in `server/src/providers/` so another protocol or provider can be added without changing the project-generation flow.
+## Quick start
 
-The setup screen stores provider credentials and endpoint choices locally in `server/data/local-ai-settings.json`; you can keep a configuration for each provider and switch between them. No provider key is active by default, including keys inherited from Windows. For an intentional environment-based setup, set `SHARK_USE_ENV_AI_CONFIG=true` and provide `AI_PROVIDER` plus `AI_API_KEY` (and optionally `AI_BASE_URL`). Ollama and LM Studio can be used without a key when their local server is running; custom endpoints must provide their base URL. Keep provider keys out of frontend code. NVIDIA remains an optional provider that users can select in settings.
+### Windows 11
 
-The separate `backend/` deployment target still has its own provider configuration; this provider registry is for the local server while local development is the current focus.
+1. Install Node.js **22.12 or newer**.
+2. From the repository root, run **demarrer-serveurs.bat**.
+3. Shark installs missing server dependencies, starts the local app, and opens **http://localhost:3001**.
 
-## Deployment backend
+The launcher opens a separate console window for Shark's server logs. Keep it open while using the app. Run **arreter-serveurs.bat** when you want to stop the local services.
 
-`backend/` is the PostgreSQL + Express API configured for Vercel. Set `DATABASE_URL`, SMTP settings, `FRONTEND_URL`, `ALLOWED_ORIGINS`, `AI_PROVIDER`, and the corresponding AI key in the deployment environment. Keep `DEV_EMAIL_LINKS=false` in production.
+### macOS or Linux
 
-## Product scope
+Install a supported Node.js version: **20.19.x** or **22.12+**. Then run:
 
-Shark offers two project targets: responsive web apps packaged optionally with Capacitor, and native Android apps written in Kotlin with Jetpack Compose. A native Android project includes its Gradle build, manifest, UI, ViewModel state, and repository layer; its APK download is a debug-signed APK intended for local installation. Release signing and iOS app creation remain separate future work.
+    cd server
+    cp env.example .env
+    npm ci
+    npm run dev
 
-Signed-in users can search and reopen projects from the translated side panel, start a new project, or permanently delete a project from the history. Deletion removes the project and its saved versions from the active backend after an irreversible confirmation.
+Open **http://localhost:3001**. The local server serves the workspace and API together.
 
-The project workspace keeps a translated, collapsible file tree beside the preview and editor. The Web ZIP exports every saved web project file, including backend sources and assets. Native Android projects export their Gradle/Kotlin source tree as a ZIP; Compose previews run on an Android emulator or device, not in the web preview frame. When a web prompt requests an API, persistence, accounts, payments, or another server feature, Shark generates a separate `backend/` Node.js/Express service with environment examples, modular routes, setup notes, and database migrations when needed. The preview does not run that service. A Capacitor mobile ZIP keeps backend source outside `www/`; its APK contains only the mobile client and connects to a separately deployed HTTPS backend.
+On first launch, open **Local settings** in Shark and choose an AI provider. Add its API key there; Shark discovers the provider's available models. Ollama and LM Studio can be used without a hosted API key when their local server is running.
 
-### Mobile build workers
+## AI provider configuration
 
-On Windows, run the local Shark server from `server/` and open `http://localhost:3001`. Web-to-APK builds use Capacitor; native Android projects build their Kotlin/Gradle source. In **Configuration locale**, choose **Intégrer à Shark** to keep JDK 17, Android Platform 37, Build Tools 36.0.0, platform tools, and command-line tools in `server/data/toolchain` on this PC. The installer reuses existing tools when available, otherwise downloads verified packages and requests acceptance of Android SDK terms; it does not install an emulator. This folder is local and ignored by Git. Both APK paths use this managed toolchain first and show build progress and compiler errors. Capacitor APKs are unsigned release artifacts; native projects produce an installable debug APK. Store distribution will need a private release keystore. The iOS build pipeline remains unavailable.
+The local server has adapters for the providers listed above. Anthropic, Google Gemini, and xAI use their provider-specific APIs; compatible services use the OpenAI chat-completions protocol. For providers not listed, choose **OpenAI compatible (custom)** and supply the endpoint.
 
-See [docs/ANDROID-NATIF.md](docs/ANDROID-NATIF.md) for the native project structure, local build requirements, and debug signing notes.
+Provider configuration and API keys are saved on the local Shark server in **server/data/local-ai-settings.json**. No provider or API key is enabled by default. The browser does not receive the stored API key.
 
-For the hosted PostgreSQL/Vercel backend, run one or more dedicated build workers from `server/`. Android workers need Node.js 22+, Java, and the Android SDK. Although the worker can build iOS on macOS with Xcode, the product does not expose IPA downloads yet, so an iOS worker URL is not needed for the current release. Expose each active worker over HTTPS and set `MOBILE_BUILD_WORKER_URL`, `MOBILE_BUILD_TOKEN_SECRET` (at least 32 random bytes, shared by the API and worker), and `MOBILE_BUILD_PLATFORMS` in the backend environment. If Android workers use separate hosts, set `MOBILE_BUILD_ANDROID_WORKER_URL` to override the default URL. On each worker, set the same `MOBILE_BUILD_TOKEN_SECRET` and `BUILD_WORKER_ALLOWED_ORIGINS` to the exact frontend origins, then run `npm run start:build-worker`. The backend issues short-lived, project-specific build tickets; source code and completed packages flow directly between the browser and worker so the Vercel function does not carry large mobile artifacts.
+Environment-based configuration is an opt-in alternative. Set **SHARK_USE_ENV_AI_CONFIG=true** in **server/.env**, then provide **AI_PROVIDER** and **AI_API_KEY**; **AI_BASE_URL** and **MODELS** are optional. Keep **server/.env** and local data out of Git.
 
-On Windows, `demarrer-worker.bat` checks the SDK and Java, validates the shared secret, and starts the dedicated worker on port 3010. A worker running on a private PC is reachable only locally or on its LAN; a hosted Shark backend needs a public HTTPS URL supplied by a secured tunnel or a deployed worker host. The ordinary local Shark app does not need that worker URL because its own API builds APKs directly on the same PC.
+The separate **backend/** deployment package has its own environment and provider configuration. It does not yet have the same provider coverage as the local server.
 
-When iOS packaging is enabled, unsigned IPA artifacts will still need an Apple signing and distribution workflow before device installation, TestFlight, or App Store delivery.
+## Android development
 
-The composers accept up to five attachments with a total size of 2.7 MB. Shark extracts text from PDF, DOCX, XLSX, CSV, and common text/code files, and sends supported image formats to an image-capable model. Other file types can be attached, but their contents are not interpreted. The voice button uses the browser's speech recognition and speech synthesis; recognition support depends on the browser and may use its speech service.
+The native Android flow is separate from the web preview. Shark generates a Gradle project with Kotlin and Compose, builds a debug APK, and can install it on its local emulator.
 
-The microphone button sits in the top-right of each composer. It starts a hands-free turn: Shark transcribes, sends the message, speaks the reply, then resumes listening. It uses the system's selected microphone and audio output, including a connected headset.
+On Windows, **Local settings → Integrate Android tools** can prepare a managed JDK and Android SDK in **server/data/toolchain**. The current native build baseline uses JDK 17 and Android SDK Platform 37 / Build Tools 37.0.0. Accept the Android SDK terms when prompted. First-time setup can download several gigabytes. The emulator also requires Windows virtualization support, including Windows Hypervisor Platform.
 
-The separate dictation button is optional and appears only when the server administrator configures `SPEECH_TRANSCRIPTION_URL`, `SPEECH_TRANSCRIPTION_API_KEY`, and `SPEECH_TRANSCRIPTION_MODEL` for an OpenAI-compatible audio transcription endpoint. The recording is sent to that configured provider and the transcript is placed in the composer for review; Shark does not save the audio or transcript. Provider fees, retention, and privacy terms still apply. Without this configuration, browser speech recognition remains available where supported.
+Debug APKs are for development and local installation; they are not Play Store release packages. Shark does not manage a production signing key. The iOS / IPA pipeline is not available.
 
-### Templates and integrations
+See [Native Android setup](docs/ANDROID-NATIF.md) and the [Android emulator notes](docs/ANDROID-EMULATOR.md).
 
-Shark includes ten complete website templates adapted from the Apache-2.0-licensed Puter AI Builder reference repository, plus two interactive web-app starters for task management and commerce operations. The imported websites are copied into both backend packages so deployments do not need the excluded `builder-main` source tree. Each imported project contains the applicable license and third-party notices. The gallery is available from the home screen; cloning requires a signed-in Shark account.
+## Architecture
 
-GitHub publishing targets an existing, initialized repository and branch. Create a fine-grained personal access token limited to that repository with **Contents: Read and write**, use it for one publish, and revoke it in GitHub when it is no longer needed. Shark does not store the token. A publish creates a commit from the current project files and advances the selected branch.
+- **server/public/** — browser workspace and user interface.
+- **server/src/** — local Express API, project storage, generation, build and preview workflows.
+- **server/src/providers/** — AI provider registry, model discovery, and protocol adapters.
+- **server/src/engine/** — planning, file editing, validation, previews, and build tools.
+- **server/src/emulator/** — local Android emulator and ADB integration.
+- **backend/** — separate Express and PostgreSQL deployment target.
+
+For a deeper product plan, see [the maturity roadmap](docs/SHARK_MATURITY_ROADMAP.md). The project-reference audit is in [docs/AUDIT-BUILDER-MAIN.md](docs/AUDIT-BUILDER-MAIN.md).
+
+## Privacy and safe use
+
+- Prompts, project context, and supported attachments are sent to the AI provider configured by the user. Review that provider's privacy, retention, and billing terms.
+- Local provider credentials and project data are stored under **server/data/**. Do not expose a development server to the public internet or commit local data.
+- Never commit API keys, GitHub tokens, signing keys, Android build outputs, or customer project data.
+- Review generated code and dependencies before using them with real accounts, payments, or production data.
+
+## Contributing
+
+Contributions are welcome. Useful areas include web preview reliability, provider adapters, Android build and emulator workflows, accessibility, localization, tests, templates, and documentation.
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). For a substantial change, open or discuss an issue first so the approach can be agreed before implementation. Shark is currently under active development; focused bug reports and small, reviewable pull requests are especially helpful.
+
+## License
+
+Shark is distributed under the **Apache License 2.0**. It permits use, modification, redistribution, and commercial use, subject to the license terms. It is not a non-commercial license. See [LICENSE](LICENSE).
+
+Adapted templates, bundled assets, fonts, and dependencies retain their own copyright notices and license terms. See the notices shipped with each component, including [template notices](server/src/templates/reference/THIRD_PARTY_NOTICES.md).
+
+## Acknowledgements
+
+The website starter templates include adaptations from [Puter AI Builder](https://github.com/HeyPuter/builder). Their Apache 2.0 license and third-party notices are included with the templates. Shark's architecture and native Android workflows are developed separately.
