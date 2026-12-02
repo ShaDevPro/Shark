@@ -1,0 +1,149 @@
+[
+  {
+    "slug": "landing-page",
+    "name": "Page de lancement",
+    "nameEn": "Product landing page",
+    "nameAr": "صفحة إطلاق منتج",
+    "description": "Présentez un produit avec une page d’accueil, des tarifs, une FAQ et une liste d’attente.",
+    "descriptionEn": "Launch a product with a homepage, pricing, FAQ, and waitlist.",
+    "descriptionAr": "أطلق منتجاً بصفحة رئيسية وأسعار وأسئلة شائعة وقائمة انتظار.",
+    "category": "Website",
+    "thumbnail": "thumbnail.webp"
+  },
+  {
+    "slug": "designer-portfolio",
+    "name": "Portfolio créatif",
+    "nameEn": "Creative portfolio",
+    "nameAr": "معرض أعمال إبداعي",
+    "description": "Présentez vos projets, votre parcours et vos coordonnées dans un portfolio responsive.",
+    "descriptionEn": "Showcase projects, background, and contact details in a responsive portfolio.",
+    "descriptionAr": "اعرض مشاريعك وخبراتك وبيانات التواصل في معرض أعمال متجاوب.",
+    "category": "Website",
+    "thumbnail": "thumbnail.webp"
+  },
+  {
+    "slug": "link-in-bio",
+    "name": "Page de liens",
+    "nameEn": "Link in bio",
+    "nameAr": "صفحة روابط شخصية",
+    "description": "Rassemblez vos liens, votre profil et vos réseaux sur une page mobile élégante.",
+    "descriptionEn": "Bring your links, profile, and social accounts together on a polished mobile page.",
+    "descriptionAr": "اجمع روابطك وملفك وحساباتك الاجتماعية في صفحة أنيقة للهاتف.",
+    "category": "Website",
+    "thumbnail": "thumbnail.webp"
+  },
+  {
+    "slug": "bookkeeping-service",
+    "name": "Gestion comptable",
+    "nameEn": "Bookkeeping service",
+    "nameAr": "خدمات مسك الدفاتر",
+    "description": "Présentez vos services, vos offres et votre prise de rendez-vous.",
+    "descriptionEn": "Present services, pricing, and appointment booking for a bookkeeping business.",
+    "descriptionAr": "اعرض الخدمات والأسعار وحجز المواعيد لخدمات مسك الدفاتر.",
+    "category": "Website",
+    "thumbnail": "thumbnail.webp"
+  },
+  {
+    "slug": "convenience-store",
+    "name": "Commerce de proximité",
+    "nameEn": "Neighborhood shop",
+    "nameAr": "متجر الحي",
+    "description": "Créez une vitrine de commerce avec horaires, rayons et informations pratiques.",
+    "descriptionEn": "Create a neighborhood shop website with hours, departments, and useful details.",
+    "descriptionAr": "أنشئ موقعاً لمتجر محلي يتضمن ساعات العمل والأقسام والمعلومات المفيدة.",
+    "category": "Website",
+    "thumbnail": "thumbnail.webp"
+  },
+  {
+    "slug": "tax-preparation",
+    "name": "Préparation fiscale",
+    "nameEn": "Tax preparation",
+    "nameAr": "إعداد الضرائب",
+    "description": "Expliquez vos services fiscaux et guidez les visiteurs vers une consultation.",
+    "descriptionEn": "Explain tax services and guide visitors toward a consultation.",
+    "descriptionAr": "اشرح الخدمات الضريبية ووجّه الزوار لحجز استشارة.",
+    "category": "Website",
+    "thumbnail": "thumbnail.webp"
+  },
+  {
+    "slug": "plumbing-service",
+    "name": "Service de plomberie",
+    "nameEn": "Plumbing service",
+    "nameAr": "خدمات السباكة",
+    "description": "Présentez vos interventions, zones couvertes, avis et demande de devis.",
+    "descriptionEn": "Show services, coverage areas, reviews, and quote requests.",
+    "descriptionAr": "اعرض الخدمات ومناطق التغطية والتقييمات وطلبات الأسعار.",
+    "category": "Website",
+    "thumbnail": "thumbnail.webp"
+  },
+  {
+    "slug": "laundromat",
+    "name": "Laverie",
+    "nameEn": "Laundromat",
+    "nameAr": "مغسلة ملابس",
+    "description": "Affichez les services, horaires, tarifs et offres de votre laverie.",
+    "descriptionEn": "Show laundry services, hours, pricing, and promotions.",
+    "descriptionAr": "اعرض خدمات المغسلة وساعات العمل والأسعار والعروض.",
+    "category": "Website",
+    "thumbnail": "thumbnail.webp"
+  },
+  {
+    "slug": "insurance-agency",
+    "name": "Agence d’assurance",
+    "nameEn": "Insurance agency",
+    "nameAr": "وكالة تأمين",
+    "description": "Présentez vos garanties, votre équipe et un formulaire de demande de conseil.",
+    "descriptionEn": "Present coverage options, your team, and a request for advice form.",
+    "descriptionAr": "اعرض خيارات التغطية وفريقك ونموذج طلب استشارة.",
+    "category": "Website",
+    "thumbnail": "thumbnail.webp"
+  },
+  {
+    "slug": "physical-therapy",
+    "name": "Cabinet de kinésithérapie",
+    "nameEn": "Physical therapy clinic",
+    "nameAr": "عيادة علاج طبيعي",
+    "description": "Présentez vos soins, praticiens, horaires et prise de rendez-vous.",
+    "descriptionEn": "Present treatments, practitioners, hours, and appointment booking.",
+    "descriptionAr": "اعرض العلاجات والمعالجين وساعات العمل وحجز المواعيد.",
+    "category": "Website",
+    "thumbnail": "thumbnail.webp"
+  },
+  {
+    "slug": "taskflow",
+    "name": "Gestionnaire de tâches",
+    "nameEn": "Task manager dashboard",
+    "nameAr": "لوحة إدارة المهام",
+    "description": "Une app de gestion avec priorités, échéances, filtres et vue d’ensemble des tâches.",
+    "descriptionEn": "A task management app with priorities, due dates, filters, and a clear overview.",
+    "descriptionAr": "تطبيق لإدارة المهام والأولويات والمواعيد النهائية مع فلاتر ونظرة شاملة.",
+    "category": "Web app",
+    "origin": "Shark",
+    "thumbnail": "thumbnail.svg"
+  },
+  {
+    "slug": "commerce-ops",
+    "name": "Tableau de bord boutique",
+    "nameEn": "Commerce operations dashboard",
+    "nameAr": "لوحة إدارة المتجر",
+    "description": "Gérez commandes, inventaire et ventes avec une vue d’ensemble interactive.",
+    "descriptionEn": "Manage orders, inventory, and sales from an interactive store dashboard.",
+    "descriptionAr": "أدر الطلبات والمخزون والمبيعات من لوحة متجر تفاعلية.",
+    "category": "Web app",
+    "origin": "Shark",
+    "thumbnail": "thumbnail.svg"
+  },
+  {
+    "slug": "vite-workspace",
+    "name": "Espace de travail React",
+    "nameEn": "React workspace dashboard",
+    "nameAr": "لوحة مساحة العمل React",
+    "description": "Une application React avec projets, tâches, indicateurs et navigation interactive, structurée avec Vite.",
+    "descriptionEn": "A React app with projects, tasks, metrics, and interactive navigation, scaffolded with Vite.",
+    "descriptionAr": "تطبيق React للمشاريع والمهام والمؤشرات والتنقل التفاعلي، مُهيأ باستخدام Vite.",
+    "category": "Web app",
+    "framework": "vite-react",
+    "origin": "Vite",
+    "thumbnail": "thumbnail.svg"
+  }
+]

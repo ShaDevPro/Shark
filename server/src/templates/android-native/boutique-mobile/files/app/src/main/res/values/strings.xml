@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">La bonne sélection</string>
+    <string name="loading">Chargement…</string>
+    <string name="shop_eyebrow">DES OBJETS QUI FONT DU BIEN</string>
+    <string name="shop_subtitle">Une petite sélection pour le quotidien.</string>
+    <string name="shop_cart">Votre panier</string>
+    <string name="shop_cart_items">%1$d article(s)</string>
+    <string name="shop_featured">Choisis pour vous</string>
+    <string name="shop_add">Ajouter au panier</string>
+    <string name="product_tote">Sac du quotidien</string>
+    <string name="product_bottle">Gourde en lin</string>
+    <string name="product_candle">Bougie douce</string>
+    <string name="product_notebook">Carnet de notes</string>
+    <string name="product_accessory">Accessoire</string>
+    <string name="product_home">Maison</string>
+    <string name="product_stationery">Papeterie</string>
+</resources>

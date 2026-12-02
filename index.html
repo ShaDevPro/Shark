@@ -37,6 +37,18 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
   #frameBox{transition:max-width .25s ease;box-shadow:0 12px 36px rgba(20,20,18,.07)}
   .modal{display:none;backdrop-filter:blur(7px)}.modal.open{display:flex}
   .modal>div{box-shadow:0 24px 80px rgba(20,20,18,.16)}
+  #localSetupModal{align-items:flex-start;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))}
+  #localSetupModal>.local-setup-dialog{display:flex;width:min(100%,600px);max-height:calc(100vh - 24px);max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom)));min-height:0;flex-direction:column;margin:auto 0;border:1px solid #e7e7e3;border-radius:24px;background:#fff;box-shadow:0 30px 90px rgba(17,17,16,.2)}
+  #localSetupHeader,#localSetupFooter{flex:none}
+  #localSetupBody{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+  #localSetupBody::-webkit-scrollbar{width:7px}
+  #localSetupBody::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:8px;background:#d8d8d3;background-clip:padding-box}
+  #localSetupDiagnostics>summary{list-style:none}
+  #localSetupDiagnostics>summary::-webkit-details-marker{display:none}
+  #localSetupDiagnostics[open]>summary [data-chevron]{transform:rotate(180deg)}
+  #localSetupFooter{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  @media(max-width:640px){#localSetupModal{padding: max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))}#localSetupModal>.local-setup-dialog{max-height:calc(100vh - 16px);max-height:calc(100dvh - max(16px,env(safe-area-inset-top) + env(safe-area-inset-bottom)));border-radius:20px}#localSetupHeader{padding:18px}#localSetupBody{padding:16px}#localSetupFooter{padding:12px 16px max(14px,env(safe-area-inset-bottom))}}
+  @media(max-height:560px){#localSetupModal{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}#localSetupModal>.local-setup-dialog{max-height:calc(100vh - 12px);max-height:calc(100dvh - max(12px,env(safe-area-inset-top) + env(safe-area-inset-bottom)));border-radius:16px}}
   input:not([type=checkbox]),textarea,select{color:var(--ink)}
   input:not([type=checkbox]):focus,textarea:focus,select:focus{outline:none}
 
@@ -56,7 +68,7 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
   #homeForm{max-width:680px;margin:25px auto 0;padding:12px;background:rgba(255,255,255,.92);border:1px solid #deded9;border-radius:18px;box-shadow:0 2px 5px rgba(0,0,0,.025),0 10px 28px rgba(22,22,18,.055)}
   #homeForm{position:relative}
   #homeForm:focus-within{border-color:#aaa9a3;box-shadow:0 0 0 3px rgba(32,32,28,.045),0 12px 30px rgba(22,22,18,.07)}
-  #homePrompt{min-height:64px;padding:3px 42px 3px 4px;color:#242421;font-size:14px;line-height:1.6;resize:none!important;overflow-y:hidden}
+  #homePrompt{min-height:64px;padding:3px 4px;color:#242421;font-size:14px;line-height:1.6;resize:none!important;overflow-y:hidden}
   #homePrompt::-webkit-resizer{display:none}
   #homePrompt::placeholder{color:#a1a19b}
   #homeForm .model-select{background:#f3f3f1;color:#555550;border-radius:9px;padding-top:6px;padding-bottom:6px}
@@ -68,10 +80,14 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
   .attach-menu{position:relative;flex:none}
   .attach-trigger{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #e6e6e2;border-radius:11px;background:#fff;color:#555550}
   .attach-trigger:hover,.attach-trigger[aria-expanded="true"]{background:#f1f1ef;border-color:#d9d9d4;color:#171715}
-  .voice-trigger{position:absolute;top:12px;right:12px;width:30px;height:30px;display:grid;place-items:center;border:1px solid transparent;border-radius:10px;color:#777771;background:transparent}
+  .voice-trigger{position:static;flex:none;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:10px;color:#777771;background:transparent}
   .voice-trigger:hover{background:#f1f1ef;color:#242421}
   .voice-trigger[aria-pressed="true"]{background:#ececea;border-color:#deded9;color:#171715;box-shadow:inset 0 0 0 1px rgba(0,0,0,.025)}
   .voice-trigger[aria-pressed="true"] i{animation:voicePulse 1.5s ease-in-out infinite}
+  .dictation-trigger{position:static;flex:none;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:10px;color:#777771;background:transparent}
+  .dictation-trigger:hover{background:#f1f1ef;color:#242421}
+  .dictation-trigger[aria-pressed="true"]{background:#fff1f2;border-color:#fecdd3;color:#be123c}
+  .dictation-trigger[hidden]{display:none!important}
   @keyframes voicePulse{50%{opacity:.45;transform:scale(.9)}}
   .attach-popover{position:absolute;left:0;bottom:calc(100% + 9px);z-index:35;width:min(232px,calc(100vw - 40px));padding:6px;border:1px solid #e6e6e2;border-radius:14px;background:rgba(255,255,255,.98);box-shadow:0 12px 34px rgba(20,20,18,.14);backdrop-filter:blur(16px)}
   .attach-popover[hidden]{display:none}
@@ -94,8 +110,8 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
   #home.chat-mode .home-title{margin-top:0;font-size:clamp(28px,4vw,36px);letter-spacing:-.045em}
   #homeConversation{max-width:760px;max-height:42vh;margin:24px auto 18px;overflow-y:auto;text-align:left}
   #homeConversation .home-user{display:flex;justify-content:flex-end;margin:13px 0}
-  #homeConversation .home-user>div{max-width:85%;padding:11px 15px;background:#efefed;color:#292925;border-radius:17px 17px 5px 17px;font-size:14px;line-height:1.65;white-space:pre-wrap}
-  #homeConversation .home-assistant{display:flex;gap:11px;margin:17px 2px;color:#373733;font-size:14px;line-height:1.75}
+  #homeConversation .home-user>div{max-width:85%;padding:11px 15px;background:#efefed;color:#292925;border-radius:17px 17px 5px 17px;font-size:12px;line-height:1.65;white-space:pre-wrap}
+  #homeConversation .home-assistant{display:flex;gap:11px;margin:17px 2px;color:#373733;font-size:12px;line-height:1.65}
   #homeConversation .home-assistant img{width:34px;height:22px;object-fit:contain;flex:none;margin-top:3px}
   #homeConversation .home-assistant .home-answer{min-width:0;flex:1}
   #homeConversation .home-assistant .home-answer p+p{margin-top:9px}
@@ -116,12 +132,32 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
   /* Shark : panneaux nets, séparation légère, commandes discrètes. */
   #workspace{background:var(--canvas)}
   #workspace>header{height:58px;padding-left:16px;padding-right:16px;background:rgba(255,255,255,.94);border-color:#e7e7e3}
-  #workspace>header>a{border-radius:10px}
-  #workspace>header .brand-mark{width:40px;height:auto;object-fit:contain}
-  #projectName{font-size:13px;letter-spacing:-.015em}
+  #workspace>header .brand-mark{width:38px;height:auto;object-fit:contain;flex:none}
+  #projectName{font-size:13px;letter-spacing:-.015em;max-width:320px}
   #workspace .pane-btn,#workspace .view-btn{color:#777771}
   #workspace .pane-btn.bg-white,#workspace .view-btn.bg-white{background:#fff;color:#171715;box-shadow:0 1px 3px rgba(0,0,0,.11)}
-  #chatPane{width:380px;background:#fff;border-color:#e7e7e3}
+  #chatPane{order:4;width:auto;flex:0 1 var(--chat-panel-width,380px);background:#fff;border-color:#e7e7e3;min-width:0}
+  #projectFilesPane{order:0;width:auto;flex:0 1 var(--files-panel-width,216px);min-width:0;overflow:hidden}
+  #resizeFilesHandle{order:1}
+  #previewPane{order:2;min-width:260px}
+  #resizeChatHandle{order:3}
+  .panel-resizer{position:relative;z-index:5;flex:0 0 6px;width:6px;cursor:col-resize;touch-action:none;background:transparent}
+  .panel-resizer[hidden]{display:none!important}
+  .panel-resizer:after{content:"";position:absolute;inset:0 2px;background:#e7e7e3;transition:background .15s}
+  .panel-resizer:hover:after,.panel-resizer:focus-visible:after,.panel-resizer.is-dragging:after{background:#777771}
+  .panel-heading{height:42px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid #eeeeeb;background:#fff}
+  .panel-collapse{align-items:center;justify-content:center;width:30px;height:30px;flex:none;border-radius:8px;color:#696963}
+  #collapseChatBtn,#collapsePreviewBtn{display:inline-flex}
+  .panel-collapse:hover{background:#f1f1ef;color:#171715}
+  #chatPane.is-collapsed,#projectFilesPane.is-collapsed,#previewPane.is-collapsed{flex:0 0 44px!important;width:44px!important;min-width:44px!important}
+  #chatPane.is-collapsed .panel-content,#projectFilesPane.is-collapsed #fileList{display:none}
+  #chatPane.is-collapsed .panel-heading,#projectFilesPane.is-collapsed>header{height:44px;padding:6px;justify-content:center}
+  #chatPane.is-collapsed .panel-heading>span,#projectFilesPane.is-collapsed>header>div:first-child,#chatPane.is-collapsed #buildingBadge{display:none}
+  #previewPane.is-collapsed>div:first-child{height:100%;width:44px;align-items:flex-start;justify-content:center;padding:8px 6px;overflow:hidden}
+  #previewPane.is-collapsed #previewToolbar>div{display:none}
+  #previewPane.is-collapsed #previewToolbar{width:100%;height:auto;flex-direction:column;gap:0;border:0;background:transparent}
+  #previewPane.is-collapsed #collapsePreviewBtn{margin:0}
+  #previewPane.is-collapsed #mobileBuildStatus,#previewPane.is-collapsed #previewWrap,#previewPane.is-collapsed #codeWrap,#previewPane.is-collapsed #historyWrap{display:none!important}
   #messages{padding:22px 19px;gap:23px}
   #messages>div>div.w-11{background:#f0f0ee!important;color:#555550!important;border-radius:14px}
   #messages .rounded-br-md{background:#f0f0ee;color:#292925;border-radius:17px 17px 5px 17px}
@@ -130,14 +166,12 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
   #chatForm>div{padding:11px 12px 9px;background:#fff;border:1px solid #dfdfda;border-radius:18px;box-shadow:0 2px 9px rgba(0,0,0,.035)}
   #chatForm>div{position:relative}
   #chatForm>div:focus-within{border-color:#aaa9a3;box-shadow:0 0 0 3px rgba(32,32,28,.045)}
-  #chatPrompt{padding:4px 38px 4px 4px;font-size:13px;line-height:1.6}
+  #chatPrompt{padding:4px;font-size:13px;line-height:1.6}
   #chatPrompt::placeholder{color:#9a9a94}
   #chatForm .model-select{background:#f3f3f1;border-radius:9px;padding-top:7px;padding-bottom:7px}
   #chatSubmit,#stopBtn{width:34px;height:34px;background:#191918;border-radius:11px}
-  html[dir="rtl"] #homePrompt{padding-left:42px;padding-right:4px}
-  html[dir="rtl"] #homeVoiceButton{right:auto;left:12px}
-  html[dir="rtl"] #chatPrompt{padding-left:38px;padding-right:4px}
-  html[dir="rtl"] #chatVoiceButton{right:auto;left:12px}
+  html[dir="rtl"] #homePrompt{padding-left:4px;padding-right:4px}
+  html[dir="rtl"] #chatPrompt{padding-left:4px;padding-right:4px}
   #chatSubmit:hover,#stopBtn:hover{background:#343431}
   #previewPane{background:#f2f2f0}
   #previewPane>div:first-child{height:54px;background:rgba(255,255,255,.76);border-color:#e6e6e2;padding-left:17px;padding-right:17px}
@@ -161,6 +195,11 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
   .modal input:not([type=checkbox]):focus{border-color:#989892;box-shadow:0 0 0 3px rgba(25,25,24,.06)}
   .modal [data-close]{border-radius:9px}
   #toast{border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+  .template-tab{border-color:transparent;background:#f4f4f5;color:#52525b}
+  .template-tab[aria-selected="true"]{border-color:#27272a;background:#27272a;color:#fff;box-shadow:0 2px 5px rgba(24,24,27,.14)}
+  .template-tab:hover:not(.template-tab-soon){border-color:#d4d4d8;background:#fff;color:#18181b}
+  .template-tab-soon{cursor:pointer;color:#a1a1aa;background:#fafafa}
+  .template-tab-soon:hover{background:#f4f4f5;color:#71717a}
   html[dir="rtl"] #homeForm{text-align:right}
   html[dir="rtl"] #homePrompt{text-align:right}
   html[dir="rtl"] #homeHint{direction:rtl}
@@ -169,7 +208,7 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
   html[dir="rtl"] #messages{text-align:right}
   html[dir="rtl"] #messages .justify-end{justify-content:flex-start}
 
-  @media(max-width:1023px){#chatPane{width:100%}#previewWrap{padding:12px}}
+  @media(max-width:1023px){#chatPane{order:0;width:100%;flex-basis:100%}#projectFilesPane{flex-basis:18rem}#previewPane{order:0;min-width:0}#resizeFilesHandle,#resizeChatHandle,#collapsePreviewBtn{display:none}.panel-resizer{display:none}.panel-heading{display:none}#chatPane.is-collapsed,#projectFilesPane.is-collapsed,#previewPane.is-collapsed{width:auto!important;min-width:0!important;flex-basis:auto!important}#chatPane.is-collapsed .panel-content,#projectFilesPane.is-collapsed #fileList{display:flex}#previewPane.is-collapsed>div:first-child{height:54px;width:auto;align-items:center;justify-content:flex-start;padding:0 8px}#previewPane.is-collapsed #previewToolbar>div{display:flex}#previewPane.is-collapsed #previewWrap,#previewPane.is-collapsed #codeWrap,#previewPane.is-collapsed #historyWrap{display:flex!important}}
   @media(max-width:640px){
     #home>header{height:58px;padding-left:16px;padding-right:16px}
     #home .home-hero{padding-top:58px;padding-bottom:28px}
@@ -180,31 +219,54 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
     #home>header{padding-top:env(safe-area-inset-top)}
     #workspace{padding-bottom:env(safe-area-inset-bottom)}
     #chatForm{padding-bottom:max(12px,env(safe-area-inset-bottom))}
-    #homePrompt{min-height:60px;font-size:13px;padding-top:2px;padding-right:38px}
+    #homePrompt{min-height:60px;font-size:13px;padding:2px 4px}
     #homeForm .model-control{height:30px;gap:5px;padding:0 6px}
     #homeForm .model-control>.model-mark{width:15px;height:15px}
     #homeForm .model-control .model-select{max-width:min(35vw,116px);font-size:9px}
     #homeForm .attach-trigger{width:30px;height:30px}
     #homeSubmit{min-height:32px;padding:0 10px;font-size:11px}
-    #homeVoiceButton{top:10px;right:10px;width:28px;height:28px}
-    #chatVoiceButton{top:9px;right:10px}
-    html[dir="rtl"] #homePrompt{padding-left:38px;padding-right:4px}
+    #homeVoiceButton,#homeDictationButton{width:30px;height:30px}
     #suggestions{justify-content:flex-start;padding:0 2px}
     #suggestions .sugg{padding:8px 10px}
     #projectsSection{padding-top:23px}
-    #workspace>header{padding-left:8px;padding-right:8px}
+    #workspace>header{padding-left:8px;padding-right:8px;gap:5px}
+    #workspace>header{gap:3px}
+    #workspace>header .brand-mark{width:28px}
+    #projectName{max-width:24vw;font-size:12px}
+    #workspace>header .pane-btn{padding-left:8px;padding-right:8px}
+    #workspace>header .language-select{min-width:43px;padding-left:5px;padding-right:5px}
+    #projectName{max-width:36vw}
     #previewPane>div:first-child{padding-left:8px;padding-right:8px}
   }
 </style>
 </head>
 <body class="h-full bg-zinc-50 text-zinc-900">
 
+<div id="projectSidebarBackdrop" class="fixed inset-0 z-40 bg-zinc-900/30 hidden" aria-hidden="true"></div>
+<aside id="projectSidebar" class="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,92vw)] -translate-x-full flex-col border-r border-zinc-200 bg-white shadow-2xl transition-transform duration-200" role="dialog" aria-modal="true" aria-label="Projets" aria-hidden="true">
+  <div class="flex h-14 shrink-0 items-center gap-2 border-b border-zinc-200 px-4">
+    <button id="closeProjectSidebar" type="button" class="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100" aria-label="Fermer le panneau des projets" title="Fermer"><i data-lucide="x" class="h-4 w-4"></i></button>
+    <h2 class="min-w-0 flex-1 text-base font-medium">Projets</h2>
+    <button id="newProjectBtn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-medium hover:bg-zinc-50"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Nouveau</button>
+  </div>
+  <label class="relative mx-4 mt-3 block">
+    <i data-lucide="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"></i>
+    <input id="sidebarProjectSearch" type="search" placeholder="Rechercher un projet…" class="w-full rounded-lg border border-zinc-200 bg-white py-2 pl-9 pr-3 text-sm outline-none placeholder:text-zinc-400 focus:border-zinc-400">
+  </label>
+  <div id="sidebarProjectList" class="min-h-0 flex-1 space-y-1 overflow-y-auto p-3" role="list"></div>
+  <div id="sidebarProjectFooter" class="border-t border-zinc-100 p-3 text-xs text-zinc-500"></div>
+</aside>
+
 <!-- ACCUEIL -->
 <div id="home" class="min-h-full flex flex-col">
   <header class="h-14 px-4 sm:px-6 flex items-center justify-between border-b border-zinc-200 bg-white sticky top-0 z-20">
-    <a href="#/" class="brand-link flex items-center gap-2 font-semibold tracking-tight"><img src="shark-logo.png" alt="" class="brand-mark"><span class="app-name">Shark</span></a>
+    <div class="flex items-center gap-2">
+      <button id="openProjectSidebar" type="button" class="rounded-lg p-2 text-zinc-600 hover:bg-zinc-100" aria-label="Ouvrir les projets" title="Projets" aria-controls="projectSidebar" aria-expanded="false"><i data-lucide="panel-left" class="h-4 w-4"></i></button>
+      <a href="#/" class="brand-link flex items-center gap-2 font-semibold tracking-tight"><img src="shark-logo.png" alt="" class="brand-mark"><span class="app-name">Shark</span></a>
+    </div>
     <div class="flex items-center gap-2">
       <select class="language-select" aria-label="Langue de l’interface" title="Langue"><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select>
+      <button id="localSetupBtn" type="button" class="hidden rounded-lg p-2 text-zinc-600 hover:bg-zinc-100" aria-label="Configuration locale" title="Configuration locale"><i data-lucide="settings-2" class="h-4 w-4"></i></button>
       <div class="auth-area flex items-center gap-2"></div>
     </div>
   </header>
@@ -216,15 +278,15 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
       <div id="homeConversation" class="hidden" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <form id="homeForm" class="prompt-card mt-8 text-left bg-white border border-zinc-200 rounded-2xl p-3 focus-within:border-zinc-400 transition-colors">
         <textarea id="homePrompt" rows="2" dir="auto" class="w-full bg-transparent outline-none text-[15px] placeholder:text-zinc-400 px-1 pt-1" placeholder="Décrivez l’app ou le site que vous imaginez…" aria-label="Décrivez le projet à créer"></textarea>
-        <button id="homeVoiceButton" type="button" class="voice-trigger" data-voice-button data-voice-target="homePrompt" aria-label="Démarrer le chat vocal mains libres" title="Chat vocal mains libres" aria-pressed="false"><i data-lucide="mic" class="w-4 h-4"></i></button>
         <div id="homeAttachmentTray" class="attachment-tray" hidden></div>
-        <div class="flex items-center justify-between gap-2 mt-2">
-          <div class="flex items-center gap-2 min-w-0">
+        <div class="home-toolbar flex flex-wrap items-center justify-between gap-2 mt-2">
+          <div class="home-toolbar-tools flex flex-1 items-center gap-2 min-w-0">
             <div class="attach-menu">
               <button type="button" class="attach-trigger" data-attach-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Ajouter une pièce jointe" title="Ajouter une pièce jointe"><i data-lucide="plus" class="w-4 h-4"></i></button>
               <div class="attach-popover" data-attach-menu role="menu" hidden>
                 <button type="button" class="attach-option" data-pick-file role="menuitem"><i data-lucide="paperclip"></i><span>Joindre un fichier</span></button>
                 <button type="button" class="attach-option" data-pick-photo role="menuitem"><i data-lucide="image"></i><span>Joindre une photo</span></button>
+                <button type="button" class="attach-option" data-pick-paste role="menuitem"><i data-lucide="clipboard-paste"></i><span>Coller un texte long</span></button>
               </div>
             </div>
             <div class="model-control relative min-w-0">
@@ -232,12 +294,22 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
               <select class="model-select appearance-none text-xs font-medium outline-none cursor-pointer" aria-label="Choisir un modèle d’IA"></select>
               <i data-lucide="chevron-down" class="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none" aria-hidden="true"></i>
             </div>
+            <label class="sr-only" for="homeTarget">Type de projet</label>
+            <select id="homeTarget" class="h-[34px] max-w-[132px] rounded-lg border border-zinc-200 bg-white px-2 text-[11px] font-medium text-zinc-700 outline-none hover:bg-zinc-50 focus:border-zinc-400" aria-label="Type de projet">
+              <option value="web">App web</option>
+              <option value="android-native">Android natif</option>
+            </select>
           </div>
-          <button id="homeSubmit" type="submit" class="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-700 text-white text-sm font-medium rounded-xl pl-4 pr-3.5 py-2.5 disabled:opacity-40 transition-colors" aria-label="Créer le projet"><span id="homeSubmitLabel">Créer</span><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+          <div class="home-actions ml-auto flex shrink-0 items-center gap-1">
+            <button id="homeDictationButton" type="button" class="dictation-trigger" data-dictation-button data-dictation-target="homePrompt" aria-label="Démarrer la dictée" title="Démarrer la dictée" aria-pressed="false" hidden><i data-lucide="audio-lines" class="w-4 h-4"></i></button>
+            <button id="homeVoiceButton" type="button" class="voice-trigger" data-voice-button data-voice-target="homePrompt" aria-label="Démarrer le chat vocal mains libres" title="Chat vocal mains libres" aria-pressed="false"><i data-lucide="mic" class="w-4 h-4"></i></button>
+            <button id="homeSubmit" type="submit" class="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-700 text-white text-sm font-medium rounded-xl pl-4 pr-3.5 py-2.5 disabled:opacity-40 transition-colors" aria-label="Créer le projet"><span id="homeSubmitLabel">Créer</span><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+          </div>
         </div>
       </form>
       <p id="homeHint"><i data-lucide="sparkles" class="w-3 h-3 inline-block mr-1"></i>Un prompt suffit : Shark complète les détails manquants.</p>
       <div id="suggestions" class="mt-4 flex flex-wrap gap-2 justify-center"></div>
+      <button id="openTemplatesBtn" type="button" class="mt-5 inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white/80 px-4 py-2.5 text-sm font-medium text-zinc-700 shadow-sm transition hover:border-zinc-300 hover:bg-white hover:shadow"><i data-lucide="layout-template" class="h-4 w-4"></i>Parcourir les modèles</button>
     </section>
     <section id="projectsSection" class="max-w-5xl mx-auto px-4 pb-16 hidden">
       <div class="flex items-center justify-between gap-3 mb-4">
@@ -258,52 +330,73 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
 <!-- ESPACE DE TRAVAIL -->
 <div id="workspace" class="hidden h-full flex-col">
   <header class="h-14 px-3 flex items-center gap-2 border-b border-zinc-200 bg-white shrink-0">
-    <a href="#/" class="p-2 rounded-lg hover:bg-zinc-100 text-zinc-600" title="Tous les projets"><i data-lucide="arrow-left" class="w-4 h-4"></i></a>
-    <img src="shark-logo.png" alt="" class="brand-mark hidden sm:block">
-    <input id="projectName" class="min-w-0 flex-1 sm:flex-none sm:w-64 text-sm font-medium bg-transparent rounded-md px-2 py-1 outline-none hover:bg-zinc-100 focus:bg-zinc-100" value="Sans titre">
-    <select class="language-select" aria-label="Langue de l’interface" title="Langue"><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select>
-    <div class="lg:hidden flex bg-zinc-100 rounded-lg p-0.5 text-xs font-medium ml-auto">
+    <button id="openProjectSidebarWorkspace" type="button" class="p-2 rounded-lg hover:bg-zinc-100 text-zinc-600" title="Projets" aria-label="Ouvrir les projets" aria-controls="projectSidebar" aria-expanded="false"><i data-lucide="panel-left" class="w-4 h-4"></i></button>
+    <a id="workspaceHomeLink" href="#/" class="inline-flex shrink-0 items-center justify-center rounded-lg p-2 text-zinc-600 hover:bg-zinc-100" title="Retour à l’accueil principal" aria-label="Retour à l’accueil principal"><i data-lucide="house" class="w-4 h-4"></i></a>
+    <img src="shark-logo.png" alt="Shark" class="brand-mark">
+    <input id="projectName" class="min-w-0 flex-1 text-sm font-medium bg-transparent rounded-md px-2 py-1 outline-none hover:bg-zinc-100 focus:bg-zinc-100" value="Sans titre" aria-label="Nom du projet">
+    <div class="lg:hidden flex bg-zinc-100 rounded-lg p-0.5 text-xs font-medium">
       <button data-pane="chat" class="pane-btn px-3 py-1.5 rounded-md">Chat</button>
       <button data-pane="preview" class="pane-btn px-3 py-1.5 rounded-md">Aperçu</button>
     </div>
+    <button id="toggleFileTreeBtnMobile" type="button" class="lg:hidden rounded-lg p-2 text-zinc-600 hover:bg-zinc-100" title="Afficher l’arborescence des fichiers" aria-label="Afficher l’arborescence des fichiers" aria-controls="projectFilesPane" aria-expanded="false"><i data-lucide="folder-tree" class="h-4 w-4"></i></button>
     <div class="hidden lg:flex items-center gap-2 ml-auto">
+      <button id="toggleFileTreeBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100" title="Masquer l’arborescence des fichiers" aria-controls="projectFilesPane" aria-expanded="true"><i data-lucide="folder-tree" class="h-4 w-4"></i><span>Fichiers</span></button>
       <button id="duplicateBtn" class="p-2 rounded-lg text-zinc-600 hover:bg-zinc-100" title="Dupliquer"><i data-lucide="copy-plus" class="w-4 h-4"></i></button>
       <button id="shareBtn" class="inline-flex items-center gap-1.5 text-sm font-medium border border-zinc-200 hover:bg-zinc-50 rounded-lg px-3 py-1.5"><i data-lucide="share-2" class="w-4 h-4"></i>Partager</button>
       <div class="auth-area flex items-center gap-2"></div>
     </div>
+    <select class="language-select ml-auto lg:ml-0" aria-label="Langue de l’interface" title="Langue"><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select>
   </header>
 
-  <div class="flex-1 flex min-h-0">
-    <aside id="chatPane" class="w-full lg:w-[400px] shrink-0 border-r border-zinc-200 flex-col bg-white min-h-0 flex">
+  <div id="workspacePanels" class="flex-1 flex min-h-0">
+    <aside id="chatPane" class="w-full shrink-0 border-l border-zinc-200 flex-col bg-white min-h-0 flex">
+      <header class="panel-heading"><span class="text-xs font-semibold">Builder</span><button id="collapseChatBtn" type="button" class="panel-collapse" title="Réduire le Builder" aria-label="Réduire le Builder" aria-controls="chatPane" aria-expanded="true"><i data-lucide="panel-right-close" class="h-4 w-4"></i></button></header>
+      <div id="chatContent" class="panel-content min-h-0 flex-1 flex flex-col">
       <div id="messages" class="flex-1 overflow-y-auto scroll-thin p-4 space-y-5"></div>
       <form id="chatForm" class="p-3 border-t border-zinc-200">
         <div class="border border-zinc-200 rounded-xl p-2 focus-within:border-zinc-400 transition-colors">
           <textarea id="chatPrompt" rows="2" dir="auto" class="w-full bg-transparent outline-none text-sm placeholder:text-zinc-400 px-1" placeholder="Demandez une modification…"></textarea>
-          <button id="chatVoiceButton" type="button" class="voice-trigger" data-voice-button data-voice-target="chatPrompt" aria-label="Démarrer le chat vocal mains libres" title="Chat vocal mains libres" aria-pressed="false"><i data-lucide="mic" class="w-4 h-4"></i></button>
           <div id="chatAttachmentTray" class="attachment-tray" hidden></div>
-          <div class="flex items-center justify-between gap-2 mt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-1">
             <div class="flex items-center gap-2 min-w-0">
               <div class="attach-menu">
                 <button type="button" class="attach-trigger" data-attach-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Ajouter une pièce jointe" title="Ajouter une pièce jointe"><i data-lucide="plus" class="w-4 h-4"></i></button>
                 <div class="attach-popover" data-attach-menu role="menu" hidden>
                   <button type="button" class="attach-option" data-pick-file role="menuitem"><i data-lucide="paperclip"></i><span>Joindre un fichier</span></button>
                   <button type="button" class="attach-option" data-pick-photo role="menuitem"><i data-lucide="image"></i><span>Joindre une photo</span></button>
+                  <button type="button" class="attach-option" data-pick-paste role="menuitem"><i data-lucide="clipboard-paste"></i><span>Coller un texte long</span></button>
                 </div>
               </div>
               <div class="relative min-w-0">
-                <select class="model-select appearance-none text-xs font-medium text-zinc-600 bg-zinc-100 hover:bg-zinc-200 rounded-lg pl-2.5 pr-7 py-1.5 outline-none cursor-pointer"></select>
+                <select class="model-select max-w-[260px] appearance-none text-xs font-medium text-zinc-600 bg-zinc-100 hover:bg-zinc-200 rounded-lg pl-2.5 pr-7 py-1.5 outline-none cursor-pointer"></select>
                 <i data-lucide="chevron-down" class="w-3.5 h-3.5 absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none"></i>
               </div>
             </div>
-            <button id="chatSubmit" type="submit" class="w-8 h-8 inline-flex items-center justify-center bg-zinc-900 hover:bg-zinc-700 text-white rounded-lg transition-colors" title="Envoyer"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
-            <button id="stopBtn" type="button" class="hidden w-8 h-8 items-center justify-center bg-zinc-900 hover:bg-zinc-700 text-white rounded-lg" title="Arrêter"><i data-lucide="square" class="w-3.5 h-3.5 fill-current"></i></button>
+            <div class="ml-auto flex shrink-0 items-center gap-1">
+              <button id="chatDictationButton" type="button" class="dictation-trigger" data-dictation-button data-dictation-target="chatPrompt" aria-label="Démarrer la dictée" title="Démarrer la dictée" aria-pressed="false" hidden><i data-lucide="audio-lines" class="w-4 h-4"></i></button>
+              <button id="chatVoiceButton" type="button" class="voice-trigger" data-voice-button data-voice-target="chatPrompt" aria-label="Démarrer le chat vocal mains libres" title="Chat vocal mains libres" aria-pressed="false"><i data-lucide="mic" class="w-4 h-4"></i></button>
+              <button id="chatSubmit" type="submit" class="w-8 h-8 inline-flex items-center justify-center bg-zinc-900 hover:bg-zinc-700 text-white rounded-lg transition-colors" title="Envoyer"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+              <button id="stopBtn" type="button" class="hidden w-8 h-8 items-center justify-center bg-zinc-900 hover:bg-zinc-700 text-white rounded-lg" title="Arrêter"><i data-lucide="square" class="w-3.5 h-3.5 fill-current"></i></button>
+            </div>
           </div>
         </div>
       </form>
+      </div>
     </aside>
 
+    <div id="projectFilesBackdrop" class="hidden fixed inset-0 top-14 z-30 bg-zinc-950/30 lg:hidden" aria-hidden="true"></div>
+    <aside id="projectFilesPane" class="hidden flex-col border-r border-zinc-200 bg-white text-zinc-800">
+      <header class="flex shrink-0 items-center justify-between border-b border-zinc-100 px-3 py-3">
+        <div class="min-w-0"><h2 class="text-xs font-semibold">Fichiers</h2><p id="fileTreeCount" class="mt-0.5 text-[10px] text-zinc-400">0 fichier</p></div>
+        <div class="flex items-center gap-1"><button id="collapseFilesBtn" type="button" class="panel-collapse hidden lg:inline-flex" title="Réduire le panneau des fichiers" aria-label="Réduire le panneau des fichiers" aria-controls="projectFilesPane" aria-expanded="true"><i data-lucide="panel-left-close" class="h-4 w-4"></i></button><button id="closeFileTreeBtn" type="button" class="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 lg:hidden" title="Fermer l’arborescence" aria-label="Fermer l’arborescence"><i data-lucide="x" class="h-4 w-4"></i></button></div>
+      </header>
+      <div id="fileList" class="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-2 text-xs"></div>
+    </aside>
+
+    <div id="resizeFilesHandle" class="panel-resizer hidden lg:block" role="separator" aria-orientation="vertical" aria-label="Redimensionner l’arborescence et l’aperçu" tabindex="0"></div>
+
     <section id="previewPane" class="flex-1 flex-col min-w-0 bg-zinc-100 hidden lg:flex">
-      <div class="h-12 px-3 flex items-center gap-2 border-b border-zinc-200 bg-white shrink-0">
+      <div id="previewToolbar" class="h-12 px-3 flex items-center gap-2 border-b border-zinc-200 bg-white shrink-0">
         <div class="flex bg-zinc-100 rounded-lg p-0.5 text-xs font-medium">
           <button data-view="preview" class="view-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><i data-lucide="eye" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Aperçu</span></button>
           <button data-view="code" class="view-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><i data-lucide="code-xml" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Code</span></button>
@@ -315,47 +408,166 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
           <button data-device="mobile" class="device-btn p-1.5 rounded-md" title="Mobile"><i data-lucide="smartphone" class="w-4 h-4"></i></button>
         </div>
         <div class="ml-auto flex items-center gap-0.5 text-zinc-600">
+          <button id="selectElementBtn" type="button" class="hidden items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100" title="Sélectionner un élément dans l’aperçu" aria-pressed="false"><i data-lucide="mouse-pointer-2" class="h-4 w-4"></i><span class="hidden xl:inline">Sélectionner</span></button>
           <button id="refreshBtn" class="p-2 rounded-md hover:bg-zinc-100" title="Recharger"><i data-lucide="rotate-cw" class="w-4 h-4"></i></button>
           <button id="copyBtn" class="p-2 rounded-md hover:bg-zinc-100" title="Copier le code"><i data-lucide="copy" class="w-4 h-4"></i></button>
-          <button id="downloadBtn" class="p-2 rounded-md hover:bg-zinc-100" title="Télécharger"><i data-lucide="download" class="w-4 h-4"></i></button>
           <button id="downloadZipBtn" class="hidden items-center gap-1.5 text-xs font-medium bg-zinc-900 hover:bg-zinc-700 text-white rounded-lg px-2.5 py-2" title="Télécharger le projet web en ZIP"><i data-lucide="archive" class="w-4 h-4"></i><span id="downloadZipLabel" class="hidden sm:inline">Web ZIP</span></button>
           <button id="downloadMobileZipBtn" class="hidden items-center gap-1.5 text-xs font-medium bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200 rounded-lg px-2.5 py-2" title="Télécharger le projet Capacitor"><i data-lucide="package" class="w-4 h-4"></i><span id="downloadMobileZipLabel" class="hidden sm:inline">ZIP mobile</span></button>
           <button id="downloadApkBtn" class="hidden items-center gap-1.5 text-xs font-medium bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200 rounded-lg px-2.5 py-2" title="Compiler un APK Android non signé"><i data-lucide="smartphone" class="w-4 h-4"></i><span id="downloadApkLabel" class="hidden sm:inline">APK</span></button>
-          <button id="downloadIpaBtn" class="hidden items-center gap-1.5 text-xs font-medium bg-zinc-50 text-zinc-400 border border-zinc-200 rounded-lg px-2.5 py-2 cursor-not-allowed" title="IPA — bientôt disponible" aria-label="IPA — bientôt disponible" aria-disabled="true" disabled><i data-lucide="smartphone" class="w-4 h-4"></i><span id="downloadIpaLabel">IPA — bientôt disponible</span></button>
           <button id="openBtn" class="p-2 rounded-md hover:bg-zinc-100" title="Ouvrir dans un nouvel onglet"><i data-lucide="external-link" class="w-4 h-4"></i></button>
           <button id="shareBtnMobile" class="lg:hidden p-2 rounded-md hover:bg-zinc-100" title="Partager"><i data-lucide="share-2" class="w-4 h-4"></i></button>
         </div>
+        <button id="collapsePreviewBtn" type="button" class="panel-collapse" title="Réduire le panneau d’aperçu" aria-label="Réduire le panneau d’aperçu" aria-controls="previewPane" aria-expanded="true"><i data-lucide="panel-left-close" class="h-4 w-4"></i></button>
+      </div>
+      <div id="mobileBuildStatus" class="hidden shrink-0 border-b border-zinc-200 bg-white px-4 py-2.5" role="status" aria-live="polite">
+        <div class="mb-1.5 flex items-center justify-between gap-3 text-[11px]"><span id="mobileBuildStage" class="min-w-0 truncate font-medium text-zinc-700">Compilation en file d’attente…</span><span id="mobileBuildPercent" class="shrink-0 text-zinc-500">0%</span></div>
+        <div class="h-1 overflow-hidden rounded-full bg-zinc-100"><div id="mobileBuildProgressBar" class="h-full rounded-full bg-emerald-600 transition-[width] duration-500" role="progressbar" aria-label="Avancement indicatif de la compilation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="width:0%"></div></div>
       </div>
       <div id="previewWrap" class="flex-1 min-h-0 p-3 sm:p-4 flex justify-center">
         <div id="frameBox" class="relative bg-white border border-zinc-200 rounded-xl overflow-hidden h-full w-full">
           <iframe id="frame" class="w-full h-full border-0" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Aperçu"></iframe>
+          <div id="previewIssueBanner" class="hidden absolute left-3 right-3 top-3 z-20 items-center gap-3 rounded-xl border border-amber-200 bg-amber-50/95 px-3 py-2.5 text-amber-950 shadow-lg backdrop-blur sm:left-4 sm:right-4" role="status">
+            <i data-lucide="triangle-alert" class="h-4 w-4 shrink-0 text-amber-700"></i>
+            <p id="previewIssueText" class="min-w-0 flex-1 truncate text-xs font-medium"></p>
+            <button id="fixPreviewIssueBtn" type="button" class="shrink-0 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700">Corriger avec Shark</button>
+          </div>
           <div id="emptyPreview" class="absolute inset-0 flex flex-col items-center justify-center text-center bg-white p-6">
             <div class="w-12 h-12 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-400"><i data-lucide="layout-template" class="w-6 h-6"></i></div>
             <p class="mt-3 text-sm font-medium text-zinc-700">Votre app apparaîtra ici</p>
             <p class="mt-1 text-xs text-zinc-400">Décrivez ce que vous voulez construire dans le chat.</p>
           </div>
+          <div id="nativePreviewCard" class="hidden absolute inset-0 overflow-auto bg-gradient-to-br from-zinc-50 via-white to-emerald-50/40 p-5 sm:p-8">
+            <div class="mx-auto flex min-h-full max-w-xl flex-col justify-center">
+              <div class="flex items-center gap-3">
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800"><i data-lucide="smartphone" class="h-6 w-6"></i></div>
+                <div><p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-800">Kotlin · Jetpack Compose</p><p class="mt-1 text-xs text-zinc-500">Application Android native</p></div>
+              </div>
+              <h2 id="nativePreviewTitle" class="mt-7 text-2xl font-semibold tracking-tight text-zinc-900">Votre app Android</h2>
+              <p class="mt-3 max-w-lg text-sm leading-6 text-zinc-600">L’interface Compose se visualise sur un émulateur ou un appareil Android. Compilez l’APK debug pour l’installer et vérifier le rendu natif.</p>
+              <div class="mt-6 grid gap-3 sm:grid-cols-3">
+                <div class="rounded-xl border border-zinc-200 bg-white/90 p-3"><i data-lucide="layers-3" class="h-4 w-4 text-emerald-700"></i><p class="mt-2 text-xs font-semibold text-zinc-800">Interface Compose</p><p class="mt-1 text-[11px] text-zinc-500">Composables Material 3</p></div>
+                <div class="rounded-xl border border-zinc-200 bg-white/90 p-3"><i data-lucide="activity" class="h-4 w-4 text-emerald-700"></i><p class="mt-2 text-xs font-semibold text-zinc-800">État séparé</p><p class="mt-1 text-[11px] text-zinc-500">ViewModel et StateFlow</p></div>
+                <div class="rounded-xl border border-zinc-200 bg-white/90 p-3"><i data-lucide="database" class="h-4 w-4 text-emerald-700"></i><p class="mt-2 text-xs font-semibold text-zinc-800">Données isolées</p><p class="mt-1 text-[11px] text-zinc-500">Couche repository</p></div>
+              </div>
+              <p id="nativePreviewFileCount" class="mt-5 text-[11px] text-zinc-500"></p>
+              <p id="nativePreviewBuildStatus" class="mt-2 text-xs font-medium text-amber-800"></p>
+            </div>
+          </div>
           <div id="buildingBadge" class="hidden absolute top-3 right-3 items-center gap-1.5 text-xs font-medium bg-zinc-900 text-white rounded-full px-3 py-1.5"><i data-lucide="loader-circle" class="w-3.5 h-3.5 spin"></i> Construction…</div>
         </div>
       </div>
-      <div id="codeWrap" class="hidden flex-1 min-h-0 min-w-0 bg-zinc-950 text-zinc-200">
-        <aside class="w-40 sm:w-52 shrink-0 border-r border-zinc-800 overflow-y-auto scroll-thin p-2">
-          <p class="px-2 py-1.5 text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Fichiers</p>
-          <div id="fileList" class="space-y-0.5"></div>
-        </aside>
+      <div id="codeWrap" class="hidden flex flex-1 min-h-0 min-w-0 bg-zinc-950 text-zinc-200">
         <section class="flex-1 min-w-0 flex flex-col overflow-hidden">
-          <div id="selectedFileName" class="h-9 shrink-0 px-4 flex items-center border-b border-zinc-800 text-xs text-zinc-400 font-mono">index.html</div>
-          <pre class="flex-1 overflow-auto scroll-thin code-scroll p-4 text-[12.5px] leading-relaxed font-mono"><code id="codeView"></code></pre>
+          <div class="flex h-10 shrink-0 items-center gap-3 border-b border-zinc-800 px-4">
+            <div id="selectedFileName" class="min-w-0 flex-1 truncate text-xs text-zinc-400 font-mono">index.html</div>
+            <span id="codeDirtyLabel" class="hidden text-[11px] text-amber-300">Modifications non enregistrées</span>
+            <button id="codeDiffBtn" type="button" class="rounded-md px-2 py-1 text-[11px] text-zinc-400 hover:bg-zinc-800 hover:text-white" title="Afficher les différences">Diff</button>
+            <button id="codeDiscardBtn" type="button" class="hidden rounded-md px-2 py-1 text-[11px] text-zinc-400 hover:bg-zinc-800 hover:text-white">Annuler</button>
+            <button id="codeSaveBtn" type="button" class="rounded-md bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-900 disabled:opacity-40" disabled>Enregistrer</button>
+          </div>
+          <div id="codeDiff" class="hidden max-h-48 shrink-0 overflow-auto border-b border-zinc-800 bg-zinc-900 px-4 py-3 font-mono text-[11px] leading-5"></div>
+          <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Éditeur de code" class="flex-1 resize-none overflow-auto bg-zinc-950 p-4 font-mono text-[12.5px] leading-relaxed text-zinc-200 outline-none selection:bg-zinc-700" placeholder="Le code du fichier sélectionné s’affichera ici."></textarea>
         </section>
       </div>
       <div id="historyWrap" class="hidden flex-1 min-h-0 overflow-auto scroll-thin p-4">
         <div id="historyList" class="max-w-2xl mx-auto space-y-2"></div>
       </div>
     </section>
+
+    <div id="resizeChatHandle" class="panel-resizer hidden lg:block" role="separator" aria-orientation="vertical" aria-label="Redimensionner l’aperçu et le Builder" tabindex="0"></div>
   </div>
 </div>
 
 <input id="anyFileInput" type="file" multiple class="hidden" aria-hidden="true">
 <input id="photoFileInput" type="file" accept="image/*" multiple class="hidden" aria-hidden="true">
+
+<div id="pasteTextModal" class="modal fixed inset-0 z-50 items-center justify-center bg-zinc-950/45 p-4" role="dialog" aria-modal="true" aria-labelledby="pasteTextTitle" aria-describedby="pasteTextDescription">
+  <form id="pasteTextForm" class="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl sm:p-6">
+    <div class="flex items-start gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700"><i data-lucide="clipboard-paste" class="h-5 w-5"></i></div>
+      <div class="min-w-0 flex-1"><h2 id="pasteTextTitle" class="text-lg font-semibold">Coller un texte long</h2><p id="pasteTextDescription" class="mt-1 text-sm text-zinc-500">Collez ici votre prompt, vos notes ou votre journal de bug. Shark l’ajoutera au message comme fichier texte.</p></div>
+      <button id="closePasteTextBtn" type="button" class="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100" aria-label="Annuler"><i data-lucide="x" class="h-4 w-4"></i></button>
+    </div>
+    <label for="pasteTextInput" class="mb-1.5 mt-5 block text-xs font-medium text-zinc-600">Texte à joindre</label>
+    <textarea id="pasteTextInput" rows="12" dir="auto" class="w-full resize-y rounded-xl border border-zinc-200 bg-white p-3 font-mono text-xs leading-5 outline-none focus:border-zinc-400" placeholder="Collez le texte ici…" required></textarea>
+    <div class="mt-4 flex justify-end gap-2"><button type="button" data-close-paste-text class="rounded-lg border border-zinc-200 px-3.5 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50">Annuler</button><button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"><i data-lucide="paperclip" class="h-4 w-4"></i>Ajouter la pièce jointe</button></div>
+  </form>
+</div>
+
+<!-- MODÈLES DE DÉPART -->
+<div id="templateModal" class="modal fixed inset-0 z-40 items-center justify-center bg-zinc-950/40 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="templateTitle">
+  <div class="flex max-h-[min(54rem,94vh)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl">
+    <header class="flex shrink-0 items-center gap-3 border-b border-zinc-100 px-5 py-4 sm:px-7">
+      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100 text-zinc-800"><i data-lucide="layout-template" class="h-5 w-5"></i></div>
+      <div class="min-w-0 flex-1"><h2 id="templateTitle" class="text-lg font-semibold">Modèles de départ</h2><p class="mt-0.5 text-xs text-zinc-500">Des projets complets à personnaliser avec Shark.</p></div>
+      <button id="closeTemplatesBtn" type="button" class="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100" aria-label="Fermer les modèles"><i data-lucide="x" class="h-4 w-4"></i></button>
+    </header>
+    <div class="shrink-0 border-b border-zinc-100 px-5 pt-3 sm:px-7" role="tablist" aria-label="Type de modèle">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="templateTabWeb" data-template-tab="web" role="tab" aria-selected="true" class="template-tab rounded-lg border px-3 py-2 text-sm font-medium transition"><i data-lucide="panels-top-left" class="mr-1.5 inline h-4 w-4"></i>Modèles Web</button>
+        <button type="button" id="templateTabAndroid" data-template-tab="android" role="tab" aria-selected="false" class="template-tab rounded-lg border px-3 py-2 text-sm font-medium transition"><i data-lucide="smartphone" class="mr-1.5 inline h-4 w-4"></i>Modèles APK Android</button>
+        <button type="button" id="templateTabIos" data-template-tab="ios" role="tab" aria-selected="false" aria-disabled="true" class="template-tab template-tab-soon rounded-lg border px-3 py-2 text-sm font-medium transition"><i data-lucide="tablet-smartphone" class="mr-1.5 inline h-4 w-4"></i>Applications iOS <span class="ml-1 rounded-full bg-zinc-200 px-1.5 py-0.5 text-[10px] uppercase tracking-wide">Bientôt</span></button>
+      </div>
+    </div>
+    <div class="flex shrink-0 flex-col gap-3 border-b border-zinc-100 px-5 py-4 sm:flex-row sm:items-center sm:px-7">
+      <p id="templateCount" class="text-sm text-zinc-500"></p>
+      <label class="relative sm:ml-auto sm:w-72"><i data-lucide="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"></i><input id="templateSearch" type="search" placeholder="Rechercher un modèle…" class="w-full rounded-lg border border-zinc-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-zinc-400"></label>
+    </div>
+    <div id="templateGrid" class="min-h-0 flex-1 overflow-y-auto bg-zinc-50/70 p-4 sm:p-6">
+      <div id="templateStatus" class="py-14 text-center text-sm text-zinc-500">Chargement des modèles…</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIGURATION IA LOCALE -->
+<div id="localSetupModal" class="modal fixed inset-0 z-50 bg-zinc-950/45" role="dialog" aria-modal="true" aria-labelledby="localSetupTitle" aria-describedby="localSetupDescription">
+  <div class="local-setup-dialog overflow-hidden">
+    <header id="localSetupHeader" class="flex items-start gap-3 border-b border-zinc-100 bg-white px-6 py-5 sm:px-7">
+      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-zinc-900 text-white shadow-sm"><i data-lucide="sparkles" class="h-5 w-5"></i></div>
+      <div class="min-w-0 flex-1 pt-0.5"><h2 id="localSetupTitle" class="text-[17px] font-semibold tracking-tight text-zinc-900">Configurer l’IA</h2><p id="localSetupDescription" class="mt-1 max-w-md text-xs leading-5 text-zinc-500">Connectez un fournisseur IA. Les clés restent sur ce PC et ne sont jamais ajoutées aux projets ni aux ZIP.</p></div>
+      <button id="closeLocalSetupBtn" type="button" class="-mr-1 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-xl text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900" aria-label="Fermer la configuration"><i data-lucide="x" class="h-4 w-4"></i></button>
+    </header>
+    <div id="localSetupBody" class="min-h-0 flex-1 space-y-4 px-6 py-5 sm:px-7 sm:py-6">
+      <details id="localSetupDiagnostics" class="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-50/70">
+        <summary class="flex cursor-pointer items-center gap-3 px-4 py-3.5 text-left hover:bg-zinc-100/70">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white text-zinc-600 shadow-sm"><i data-lucide="activity" class="h-4 w-4"></i></span>
+          <span class="min-w-0 flex-1"><span class="block text-xs font-semibold text-zinc-800">Vérifications locales</span><span class="mt-0.5 block text-[11px] text-zinc-500">Node.js, Java, SDK, stockage et réseau</span></span>
+          <span id="localDiagSummary" class="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">—</span>
+          <i data-chevron data-lucide="chevron-down" class="h-4 w-4 shrink-0 text-zinc-400 transition-transform"></i>
+        </summary>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-zinc-200/80 bg-white px-4 py-3.5 text-[11px] sm:gap-x-6">
+          <span class="text-zinc-500">Serveur local</span><span id="localDiagServer" class="text-right font-medium text-emerald-700">—</span>
+          <span class="text-zinc-500">Node.js</span><span id="localDiagNode" class="text-right text-zinc-700">—</span>
+          <span class="text-zinc-500">Java</span><span id="localDiagJava" class="text-right text-zinc-700">—</span>
+          <span class="text-zinc-500">SDK Android</span><span id="localDiagAndroid" class="text-right text-zinc-700">—</span>
+          <span class="text-zinc-500">Stockage des projets</span><span id="localDiagStorage" class="text-right text-zinc-700">—</span>
+          <span class="text-zinc-500">Connexion réseau</span><span id="localDiagNetwork" class="text-right text-zinc-700">—</span>
+        </div>
+      </details>
+      <form id="localSetupForm" class="space-y-4">
+        <label class="block text-xs font-medium text-zinc-600">Fournisseur IA
+          <select id="localAiProvider" class="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-3 text-sm text-zinc-800 shadow-sm outline-none transition focus:border-zinc-400 focus:ring-4 focus:ring-zinc-100"></select>
+        </label>
+        <label class="block text-xs font-medium text-zinc-600">Clé API
+          <input id="localAiKey" type="password" maxlength="512" autocomplete="new-password" spellcheck="false" class="mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-3 font-mono text-sm shadow-sm outline-none transition focus:border-zinc-400 focus:ring-4 focus:ring-zinc-100" placeholder="Clé API">
+        </label>
+        <p id="localAiKeyHint" class="-mt-2 text-[11px] leading-4 text-zinc-500"></p>
+        <label class="block text-xs font-medium text-zinc-600">Adresse de l’API
+          <input id="localAiBaseUrl" type="url" maxlength="500" autocomplete="url" class="mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-3 font-mono text-xs shadow-sm outline-none transition focus:border-zinc-400 focus:ring-4 focus:ring-zinc-100" placeholder="https://…">
+        </label>
+        <p class="-mt-2 text-[11px] leading-4 text-zinc-500">Adresse préconfigurée pour le fournisseur ; modifiable pour un proxy ou un serveur local.</p>
+        <p class="flex gap-2 rounded-xl bg-zinc-50 px-3.5 py-3 text-[11px] leading-5 text-zinc-600"><i data-lucide="lock-keyhole" class="mt-0.5 h-4 w-4 shrink-0 text-zinc-400"></i><span>Shark vérifie la connexion et détecte les modèles avant d’enregistrer les paramètres sur ce PC. Votre fournisseur peut appliquer ses propres coûts et limites.</span></p>
+      </form>
+    </div>
+    <footer id="localSetupFooter" class="shrink-0 border-t border-zinc-100 bg-white px-6 py-4 sm:px-7">
+      <p id="localSetupStatus" class="hidden mb-3 rounded-xl px-3.5 py-2.5 text-xs leading-5" role="status" aria-live="polite"></p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="skipLocalSetupBtn" type="button" class="rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900">Plus tard</button>
+        <button id="saveLocalSetupBtn" form="localSetupForm" type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:-translate-y-0.5 hover:bg-zinc-700 hover:shadow-md disabled:translate-y-0 disabled:opacity-50"><i data-lucide="check" class="h-4 w-4"></i><span>Vérifier et enregistrer</span></button>
+      </div>
+    </footer>
+  </div>
+</div>
 
 <!-- MODALE CONNEXION -->
 <div id="authModal" class="modal fixed inset-0 z-40 bg-zinc-900/40 items-center justify-center p-4">
@@ -420,6 +632,23 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
   </div>
 </div>
 
+<!-- SUPPRESSION DE PROJET -->
+<div id="deleteProjectModal" class="modal fixed inset-0 z-50 bg-zinc-900/45 items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="deleteProjectTitle" aria-describedby="deleteProjectDescription">
+  <div class="w-full max-w-sm overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+    <div class="p-6">
+      <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-600"><i data-lucide="trash-2" class="h-5 w-5"></i></div>
+      <h2 id="deleteProjectTitle" class="mt-4 text-lg font-semibold">Supprimer ce projet ?</h2>
+      <p id="deleteProjectDescription" class="mt-2 text-sm leading-6 text-zinc-600">Cette suppression est irréversible. Le projet et ses fichiers seront supprimés de votre historique et du serveur Shark.</p>
+      <p id="deleteProjectName" data-no-translate class="mt-3 truncate rounded-lg bg-zinc-50 px-3 py-2 text-sm font-medium text-zinc-800"></p>
+      <p id="deleteProjectError" class="mt-3 hidden text-sm text-red-600" role="alert"></p>
+    </div>
+    <div class="flex justify-end gap-2 border-t border-zinc-100 bg-zinc-50/70 px-6 py-4">
+      <button id="cancelDeleteProject" type="button" class="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50">Annuler</button>
+      <button id="confirmDeleteProject" type="button" class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-wait disabled:opacity-60"><i data-lucide="trash-2" class="h-4 w-4"></i><span>Supprimer définitivement</span></button>
+    </div>
+  </div>
+</div>
+
 <!-- MODALE SERVEUR -->
 <div id="serverModal" class="modal fixed inset-0 z-40 bg-zinc-900/40 items-center justify-center p-4">
   <div class="w-full max-w-md bg-white rounded-2xl border border-zinc-200 p-6">
@@ -470,6 +699,6 @@ window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window&&
 
 <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-white text-sm rounded-lg px-4 py-2.5"></div>
 
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=20261201-10"></script>
 </body>
 </html>

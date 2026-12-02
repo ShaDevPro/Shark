@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">اختيارات جميلة</string>
+    <string name="loading">جارٍ التحميل…</string>
+    <string name="shop_eyebrow">أغراض يومية مختارة بعناية</string>
+    <string name="shop_subtitle">مجموعة صغيرة من الأشياء لكل يوم.</string>
+    <string name="shop_cart">سلتك</string>
+    <string name="shop_cart_items">%1$d عنصر</string>
+    <string name="shop_featured">اختياراتنا لك</string>
+    <string name="shop_add">أضف إلى السلة</string>
+    <string name="product_tote">حقيبة يومية</string>
+    <string name="product_bottle">زجاجة من الكتان</string>
+    <string name="product_candle">شمعة هادئة</string>
+    <string name="product_notebook">دفتر صغير</string>
+    <string name="product_accessory">إكسسوار</string>
+    <string name="product_home">المنزل</string>
+    <string name="product_stationery">القرطاسية</string>
+</resources>

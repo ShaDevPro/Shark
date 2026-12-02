@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">الميزانية الشخصية</string>
+    <string name="loading">جارٍ التحميل…</string>
+    <string name="budget_eyebrow">أموالك بوضوح</string>
+    <string name="budget_subtitle">نظرة بسيطة تساعدك على الالتزام كل شهر.</string>
+    <string name="budget_monthly">الميزانية الشهرية</string>
+    <string name="budget_spent">المصروف: %1$s</string>
+    <string name="budget_left">المتاح: %1$s</string>
+    <string name="budget_income">الدخل</string>
+    <string name="budget_spending">المصروفات</string>
+    <string name="budget_recent">النشاط الأخير</string>
+    <string name="movement_salary">الراتب الشهري</string>
+    <string name="movement_home">الإيجار</string>
+    <string name="movement_groceries">مشتريات البقالة</string>
+    <string name="movement_transport">المواصلات</string>
+    <string name="movement_cafe">القهوة</string>
+    <string name="category_income">دخل</string>
+    <string name="category_home">المنزل</string>
+    <string name="category_food">الطعام</string>
+    <string name="category_transport">المواصلات</string>
+</resources>

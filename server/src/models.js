@@ -1,85 +1,44 @@
 import { config } from './config.js';
+import { discoverModels } from './providers/models.js';
+import { getProvider } from './providers/registry.js';
 
-const codingCatalogUrl = 'https://build.nvidia.com/models?label=coding';
-const verifiedFallbackIds = [
-  'minimaxai/minimax-m3.1-flash',
-  'moonshotai/kimi-k3.1-pro',
-  'poolside/laguna-xs-2.1',
-];
-const preferredOrder = new Map(verifiedFallbackIds.map((id, index) => [id, index]));
-const knownLabels = new Map([
-  ['minimaxai/minimax-m3.1-flash', 'MiniMax Flash'],
-  ['moonshotai/kimi-k3.1-pro', 'Kimi Pro'],
-  ['poolside/laguna-xs-2.1', 'Poolside Laguna XS'],
-]);
 let checkedAt = 0;
 let refreshPromise = null;
-const cacheMs = 10 * 60 * 1000;
+let checkedConnection = '';
+const cacheMs = 5 * 60 * 1000;
+const preferredProviderModels = {
+  nvidia: ['minimaxai/minimax-m3.1-flash', 'nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-bolt-e4b'],
+  openrouter: ['anthropic/claude-sonnet-4.5', 'openai/gpt-5-mini', 'google/gemini-2.5-flash'],
+};
 
-function modelEndpoint() {
-  const url = new URL(config.aiEndpoint);
-  url.pathname = url.pathname.replace(/\/chat\/completions\/?$/, '/models');
-  url.search = '';
-  return url;
-}
-
-export function extractCodingCatalogIds(html) {
-  const ids = [];
-  for (const tag of html.match(/<a\b[^>]*>/gi) || []) {
-    if (!/data-nvtrack-nav-object="artifact-card"/i.test(tag)) continue;
-    const href = tag.match(/\bhref="\/([^"?#]+)"/i)?.[1];
-    if (href && /^[\w.-]+\/[\w.-]+$/.test(href)) ids.push(href.toLowerCase());
-  }
-  return [...new Set(ids)];
-}
-
-function prettify(id) {
-  return id.split('/').at(-1).replace(/[-_:]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
-async function readJson(url, headers = {}) {
-  const response = await fetch(url, { headers, signal: AbortSignal.timeout(5000) });
-  if (!response.ok) throw new Error(`Catalog returned ${response.status}`);
-  return response.json();
-}
-
-async function readCodingCatalog() {
-  const response = await fetch(codingCatalogUrl, { signal: AbortSignal.timeout(5000) });
-  if (!response.ok) throw new Error(`NVIDIA catalog returned ${response.status}`);
-  return extractCodingCatalogIds(await response.text());
+export function rememberModels(models) {
+  const preferredDefault = config.defaultModel;
+  config.models = models;
+  config.defaultModel = models.some((model) => model.id === preferredDefault)
+    ? preferredDefault
+    : (preferredProviderModels[config.aiProvider] || []).find((id) => models.some((model) => model.id === id))
+      || models[0]?.id || null;
+  checkedConnection = `${config.aiProvider}:${config.aiBaseUrl}`;
+  checkedAt = Date.now();
 }
 
 export async function refreshModels({ force = false } = {}) {
-  if (config.aiProvider !== 'nvidia' || !config.aiKey) return config.models;
-  if (!force && Date.now() - checkedAt < cacheMs) return config.models;
+  const provider = getProvider(config.aiProvider);
+  if (!provider || (provider.apiKeyRequired && !config.aiKey)) return config.models;
+  const connection = `${provider.id}:${config.aiBaseUrl}`;
+  const apiKey = config.aiKey;
+  const baseUrl = config.aiBaseUrl;
+  if (!force && connection === checkedConnection && Date.now() - checkedAt < cacheMs) return config.models;
   if (refreshPromise) return refreshPromise;
 
   refreshPromise = (async () => {
     try {
-      const [catalogResult, endpointResult] = await Promise.allSettled([
-        readCodingCatalog(),
-        readJson(modelEndpoint(), { Authorization: `Bearer ${config.aiKey}` }),
-      ]);
-      const endpointModels = endpointResult.status === 'fulfilled' && Array.isArray(endpointResult.value?.data)
-        ? endpointResult.value.data.map((model) => String(model.id || '').toLowerCase()).filter(Boolean)
-        : [];
-      if (!endpointModels.length) return config.models;
-
-      const catalogIds = catalogResult.status === 'fulfilled' && catalogResult.value.length
-        ? catalogResult.value
-        : verifiedFallbackIds;
-      const availableByNormalizedId = new Map(endpointModels.map((id) => [id.replace(/_/g, '.'), id]));
-      const ids = [...new Set(catalogIds.map((id) => availableByNormalizedId.get(id.replace(/_/g, '.'))).filter(Boolean))];
-      if (!ids.length) return config.models;
-
-      ids.sort((a, b) => (preferredOrder.get(a) ?? 999) - (preferredOrder.get(b) ?? 999));
-      config.models = ids.slice(0, 2).map((id) => ({ id, label: knownLabels.get(id) || prettify(id), supportsImages: modelSupportsImages(id) }));
-      config.defaultModel = ids.includes('minimaxai/minimax-m3.1-flash')
-        ? 'minimaxai/minimax-m3.1-flash'
-        : ids[0];
-      checkedAt = Date.now();
-      return config.models;
+      const models = await discoverModels({ provider: provider.id, apiKey, baseUrl });
+      if (`${config.aiProvider}:${config.aiBaseUrl}` !== connection || config.aiKey !== apiKey) return config.models;
+      rememberModels(models);
+      return models;
     } catch {
+      // La configuration initiale ou les modèles précédemment chargés restent utilisables si le catalogue est momentanément inaccessible.
       return config.models;
     } finally {
       refreshPromise = null;
@@ -94,8 +53,19 @@ export function selectedModel(candidate) {
     : (config.defaultModel || config.models[0]?.id);
 }
 
+export function resolveSelectedModel(candidate, { imageInput = false } = {}) {
+  const submitted = typeof candidate === 'string' ? candidate.trim() : '';
+  const available = !submitted || config.models.some((model) => model.id === submitted);
+  const catalogSelection = selectedModel(submitted);
+  const model = imageInput ? modelForImages(catalogSelection) : catalogSelection;
+  return {
+    model,
+    adjustment: submitted && !available ? 'unavailable' : imageInput && model !== catalogSelection ? 'images' : '',
+  };
+}
+
 export function modelSupportsImages(id) {
-  return id === 'minimaxai/minimax-m3.1-flash' || /^google\/gemini-/i.test(id) || /^openai\/gpt-(?:4o|5)/i.test(id);
+  return /(?:gemini|gemma-3|vision|(?:^|-)vl(?:-|$)|\bomni\b|nemotron-3-nano-omni|llava|pixtral|mistral-large-4|claude-(?:3|4|sonnet|opus|haiku)|gpt-(?:4o|4\.1|5)|m3\.1)/i.test(String(id || ''));
 }
 
 export function modelForImages(candidate) {

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" fill="none">
+  <rect width="960" height="600" fill="#ecfdf5"/>
+  <circle cx="796" cy="98" r="184" fill="#d1fae5"/>
+  <rect x="264" y="37" width="432" height="526" rx="54" fill="#12352f"/>
+  <rect x="278" y="51" width="404" height="498" rx="42" fill="#f8fafc"/>
+  <rect x="427" y="62" width="106" height="20" rx="10" fill="#12352f"/>
+  <text x="312" y="137" font-family="Arial,sans-serif" font-size="19" fill="#64748b">YOUR MONEY</text>
+  <text x="312" y="179" font-family="Arial,sans-serif" font-weight="700" font-size="33" fill="#0f172a">Good morning</text>
+  <rect x="306" y="201" width="348" height="143" rx="22" fill="#0f766e"/>
+  <text x="330" y="240" font-family="Arial,sans-serif" font-size="17" fill="#ccfbf1">MONTHLY BUDGET</text>
+  <text x="330" y="286" font-family="Arial,sans-serif" font-weight="700" font-size="35" fill="white">€ 2,500.00</text>
+  <rect x="330" y="310" width="298" height="8" rx="4" fill="#5eead4" fill-opacity=".35"/>
+  <rect x="330" y="310" width="168" height="8" rx="4" fill="#ccfbf1"/>
+  <text x="306" y="381" font-family="Arial,sans-serif" font-weight="700" font-size="20" fill="#0f172a">Recent activity</text>
+  <rect x="306" y="398" width="348" height="57" rx="15" fill="white" stroke="#e2e8f0"/>
+  <circle cx="339" cy="426" r="16" fill="#d1fae5"/><text x="339" y="433" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#047857">+</text>
+  <text x="365" y="422" font-family="Arial,sans-serif" font-size="16" fill="#0f172a">Monthly salary</text><text x="365" y="442" font-family="Arial,sans-serif" font-size="12" fill="#64748b">Income</text><text x="630" y="433" text-anchor="end" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#047857">+ € 2,800</text>
+  <rect x="306" y="468" width="348" height="57" rx="15" fill="white" stroke="#e2e8f0"/>
+  <circle cx="339" cy="496" r="16" fill="#fef3c7"/><text x="339" y="502" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#b45309">⌂</text>
+  <text x="365" y="492" font-family="Arial,sans-serif" font-size="16" fill="#0f172a">Housing</text><text x="365" y="512" font-family="Arial,sans-serif" font-size="12" fill="#64748b">Home</text><text x="630" y="502" text-anchor="end" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#b91c1c">− € 980</text>
+</svg>

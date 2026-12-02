@@ -54,6 +54,22 @@ export const api = {
   },
 
   config() { return this.request('/api/config'); },
+  localDiagnostics() { return this.request('/api/local/diagnostics'); },
+  configureLocalAI(provider, apiKey, baseUrl) { return this.request('/api/local/ai', { method: 'POST', body: { provider, apiKey, baseUrl } }); },
+  androidToolchainStatus() { return this.request('/api/local/toolchain/status'); },
+  installAndroidToolchain(acceptAndroidLicenses) { return this.request('/api/local/toolchain/install', { method: 'POST', body: { acceptAndroidLicenses } }); },
+  androidToolchainInstallStatus(id) { return this.request(`/api/local/toolchain/install/${encodeURIComponent(id)}`); },
+  androidEmulatorStatus(id) { return this.request(`/api/projects/${encodeURIComponent(id)}/emulator`); },
+  startAndroidEmulator(id, acceptLicenses = false) { return this.request(`/api/projects/${encodeURIComponent(id)}/emulator/start`, { method: 'POST', body: { acceptLicenses } }); },
+  stopAndroidEmulator(id) { return this.request(`/api/projects/${encodeURIComponent(id)}/emulator/stop`, { method: 'POST', body: {} }); },
+  installProjectOnAndroidEmulator(id) { return this.request(`/api/projects/${encodeURIComponent(id)}/emulator/install`, { method: 'POST', body: {} }); },
+  androidEmulatorAction(id, action) { return this.request(`/api/projects/${encodeURIComponent(id)}/emulator/actions`, { method: 'POST', body: { action } }); },
+  androidEmulatorLogcat(id, tag = '', signal) { return this.request(`/api/projects/${encodeURIComponent(id)}/emulator/logcat?tag=${encodeURIComponent(tag)}`, { signal }); },
+  androidEmulatorJob(id, jobId) { return this.request(`/api/projects/${encodeURIComponent(id)}/emulator/jobs/${encodeURIComponent(jobId)}`); },
+  androidEmulatorScreenshot(id) { return this.request(`/api/projects/${encodeURIComponent(id)}/emulator/screenshot`, { raw: true }); },
+  androidEmulatorInput(id, input) { return this.request(`/api/projects/${encodeURIComponent(id)}/emulator/input`, { method: 'POST', body: input }); },
+  androidEmulatorDisplay(id, display) { return this.request(`/api/projects/${encodeURIComponent(id)}/emulator/display`, { method: 'POST', body: display }); },
+  selectAndroidEmulatorElement(id, x, y) { return this.request(`/api/projects/${encodeURIComponent(id)}/emulator/select`, { method: 'POST', body: { x, y } }); },
   me() { return this.request('/api/auth/me'); },
   login(email, password) { return this.request('/api/auth/login', { method: 'POST', body: { email, password } }); },
   signup(name, email, password) { return this.request('/api/auth/signup', { method: 'POST', body: { name, email, password } }); },
@@ -64,9 +80,17 @@ export const api = {
   deleteMe(password) { return this.request('/api/auth/me', { method: 'DELETE', body: { password } }); },
 
   listProjects() { return this.request('/api/projects'); },
-  createProject(name) { return this.request('/api/projects', { method: 'POST', body: { name } }); },
+  listTemplates() { return this.request('/api/templates'); },
+  listNativeTemplates() { return this.request('/api/native-templates'); },
+  createProject(name, target = 'web') { return this.request('/api/projects', { method: 'POST', body: { name, target } }); },
+  createProjectFromTemplate(templateId, locale = 'fr') { return this.request('/api/projects/from-template', { method: 'POST', body: { templateId, locale } }); },
+  createProjectFromNativeTemplate(templateId, locale = 'fr') { return this.request('/api/projects/from-native-template', { method: 'POST', body: { templateId, locale } }); },
   getProject(id) { return this.request(`/api/projects/${encodeURIComponent(id)}`); },
-  async buildMobileProject(id, platform, project) {
+  createPreviewSession(id, html, previewToken) {
+    return this.request(`/api/projects/${encodeURIComponent(id)}/preview-session`, { method: 'POST', body: { html, previewToken } });
+  },
+  rebuildProjectPreview(id) { return this.request(`/api/projects/${encodeURIComponent(id)}?rebuildPreview=1`); },
+  async buildMobileProject(id, platform, project, onProgress = () => {}) {
     const response = await this.request(`/api/projects/${encodeURIComponent(id)}/build/${encodeURIComponent(platform)}`, {
       method: 'POST', body: {}, raw: true,
     });
@@ -75,7 +99,18 @@ export const api = {
 
     let ticket;
     try { ticket = await response.json(); } catch { throw new ApiError('Le ticket de compilation est invalide.', 502); }
+    if (ticket?.jobId) {
+      const projectPath = `/api/projects/${encodeURIComponent(id)}/build-jobs/${encodeURIComponent(ticket.jobId)}`;
+      while (true) {
+        const job = await this.request(projectPath);
+        onProgress(job);
+        if (job.status === 'failed') throw new ApiError(job.error || 'La compilation a échoué.', 500);
+        if (job.status === 'complete') return this.request(`${projectPath}/download`, { raw: true });
+        await new Promise((resolve) => setTimeout(resolve, 800));
+      }
+    }
     if (!ticket?.workerUrl || !ticket?.token) throw new ApiError('Le service de compilation n’est pas configuré.', 503);
+    onProgress({ stage: 'Compilation distante en cours…', progress: 50 });
     let artifact;
     try {
       artifact = await fetch(clean(ticket.workerUrl) + `/build/${encodeURIComponent(platform)}`, {
@@ -87,21 +122,41 @@ export const api = {
       if (error.name === 'AbortError') throw error;
       throw new ApiError('Impossible de joindre le service de compilation.', 0);
     }
-    if (artifact.ok) return artifact;
+    if (artifact.ok) {
+      onProgress({ stage: platform === 'android' ? 'APK prêt au téléchargement' : 'IPA prêt au téléchargement', progress: 100 });
+      return artifact;
+    }
     let details = null;
     try { details = await artifact.json(); } catch { /* erreur de compilation sans détail JSON */ }
     throw new ApiError(details?.error || `La compilation a échoué (${artifact.status}).`, artifact.status);
   },
   updateProject(id, body) { return this.request(`/api/projects/${encodeURIComponent(id)}`, { method: 'PATCH', body }); },
+  updateProjectFiles(id, files, baseVersionId, locale = 'fr') { return this.request(`/api/projects/${encodeURIComponent(id)}/files`, { method: 'PATCH', body: { files, baseVersionId, locale } }); },
+  async transcribeAudio(blob, locale = 'fr') {
+    if (!this.base) throw new ApiError("Aucun serveur n'est configuré.", 0);
+    const headers = { 'Content-Type': blob.type || 'audio/webm' };
+    if (this.token) headers.Authorization = `Bearer ${this.token}`;
+    let response;
+    try {
+      response = await fetch(`${this.base}/api/speech/transcribe?language=${encodeURIComponent(locale)}`, { method: 'POST', headers, body: blob });
+    } catch (error) {
+      if (error.name === 'AbortError') throw error;
+      throw new ApiError('Impossible de joindre le service de dictée.', 0);
+    }
+    let data = null;
+    try { data = await response.json(); } catch { /* erreur sans JSON */ }
+    if (!response.ok) throw new ApiError(data?.error || `Erreur ${response.status}`, response.status, data?.code);
+    return data;
+  },
   deleteProject(id) { return this.request(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE' }); },
   duplicateProject(id) { return this.request(`/api/projects/${encodeURIComponent(id)}/duplicate`, { method: 'POST', body: {} }); },
   restoreVersion(id, vid) { return this.request(`/api/projects/${encodeURIComponent(id)}/versions/${encodeURIComponent(vid)}/restore`, { method: 'POST', body: {} }); },
   shareUrl(id) { return `${this.base}/share/${id}`; },
 
   // Génération en flux NDJSON : appelle onEvent pour chaque événement
-  async generate(id, prompt, model, { signal, onEvent, attachments = [] }) {
+  async generate(id, prompt, model, { signal, onEvent, attachments = [], intent = 'auto', internalAction = false }) {
     const res = await this.request(`/api/projects/${encodeURIComponent(id)}/generate`, {
-      method: 'POST', body: { prompt, model, attachments }, signal, raw: true,
+      method: 'POST', body: { prompt, model, attachments, intent, internalAction }, signal, raw: true,
     });
     const reader = res.body.getReader();
     const decoder = new TextDecoder();

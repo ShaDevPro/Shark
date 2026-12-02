@@ -18,7 +18,7 @@ Shark poursuit un objectif différent : export web en ZIP, empaquetage Capacitor
 - **Saisie vocale contrôlée** : enregistrement via `MediaRecorder`, aperçu de la transcription, annulation et saisie dans le chat. La transcription dépend du service Puter et n’est pas une compilation mobile.
 - **Maturité d’ingénierie** : nombreux contrôles ciblés pour les restaurations, publications, courses asynchrones, fichiers et états de l’interface.
 
-## État observable de Shark
+## État initial observé avant les chantiers
 
 Shark a déjà la génération multi-fichiers, le chat de modification, la prévisualisation bureau/tablette/mobile, l’historique de versions, le ZIP web, le ZIP Capacitor et une compilation Android via un worker. Le backend local enregistre les projets dans des fichiers JSON; le backend de déploiement utilise PostgreSQL. La création iOS est encore indiquée comme en cours et l’IPA reste indisponible.
 
@@ -55,8 +55,44 @@ La vérification actuelle contrôle surtout la complétude HTML, les référence
 
 `builder-main` reste un projet de référence local et doit rester exclu du dépôt Git Shark. Cet audit décrit ses techniques et ses limites; il ne copie pas son code.
 
+## État de réalisation des dix chantiers
+
+| # | Chantier | État livré |
+|---|---|---|
+| P0.1 | Compilation Android sans URL de worker à saisir | **Partiel.** Le serveur local Windows peut compiler un APK Android non signé quand Node.js 22, Java et le SDK Android sont présents. Ils sont détectés dans l’environnement de développement actuel. Le backend Vercel reste dépendant d’un worker Android HTTPS configuré par l’opérateur. Aucun APK n’a été compilé pendant cette passe. |
+| P0.2 | Contrôle de l’app lancée et correction | **Partiel, renforcé.** Les projets Vite sont contrôlés dans un vrai navigateur Chromium; l’aperçu Shark utilise une origine locale distincte, et ses erreurs ne sont plus confondues avec un build réussi. Jusqu’à dix corrections sont possibles, avec arrêt anticipé si aucune source ne change ou si le diagnostic stagne. Les parcours fonctionnels propres à chaque application ne sont pas encore automatisés. |
+| P0.3 | Parité aperçu, partage et ZIP | **Livré.** Les CSS, scripts, images, médias, polices et ressources locales sont intégrés dans l’aperçu et le partage; le ZIP restaure les fichiers binaires et ajoute les ressources PWA quand le projet n’en fournit pas déjà. |
+| P1.4 | Édition visuelle au clic | **Livré.** Le mode sélection envoie au chat le sélecteur, la balise et le texte de l’élément choisi dans l’aperçu. |
+| P1.5 | Éditeur de fichiers | **Livré.** Édition manuelle, brouillon, diff, sauvegarde comme nouvelle version, conflit de version détecté et restauration via l’historique existant. |
+| P1.6 | Modèles de projets | **Livré.** Dix sites statiques adaptés et deux applications de gestion sont fournis avec aperçu, textes FR/EN/AR et copie indépendante. Les dix modèles issus de Puter conservent leurs notices de licence; les applications sont des starters Shark. |
+| P1.7 | Publication web hébergée | **À faire.** La publication GitHub crée un commit dans un dépôt initialisé, mais Shark ne fournit pas encore l’hébergement, une URL de production stable, le statut de déploiement ni le retrait d’un site publié. |
+| P2.8 | PWA | **Livré.** Le ZIP peut inclure manifeste, icônes, service worker et informations d’installation, avec cache isolé par projet. |
+| P2.9 | Intégration GitHub | **Partiel.** Publication via jeton finement limité fourni pour une opération, jamais enregistré par Shark. Il n’y a pas encore d’OAuth, d’historique d’activité GitHub ni de révocation depuis Shark; la révocation reste à faire dans GitHub. |
+| P2.10 | Dictée vocale résiliente | **Partiel.** Transcription facultative côté serveur avec un service compatible configuré par l’opérateur; le texte est inséré dans le champ pour relecture et n’est pas envoyé automatiquement. La disponibilité et les règles de conservation dépendent du fournisseur configuré. |
+
+Le parcours de projets complète ces chantiers : panneau latéral avec recherche, création, sélection et suppression de l’historique, traduit en français, anglais et arabe. La suppression demande une confirmation irréversible, puis efface le projet dans le stockage local ou PostgreSQL après vérification du compte propriétaire.
+
+L’IPA reste **Coming soon** dans l’interface traduite. Une demande de création iOS reçoit une réponse explicative dans la langue de l’utilisateur; aucune compilation IPA n’est exposée.
+
+## Compléments demandés ensuite
+
+- Le panneau de fichiers affiche une arborescence hiérarchique dans l’espace de travail, avec navigation vers l’éditeur et prise en charge des fichiers binaires en lecture seule.
+- Le téléchargement web est un ZIP du projet sauvegardé complet. Un contrôle sur le contenu de l’archive confirme les fichiers front-end, les ressources binaires et les sources `backend/`; le ZIP mobile garde ces sources séparées de `www/` et le build APK les exclut de l’application.
+- Les demandes full-stack ajoutent un backend Node.js/Express autonome sous `backend/`, sa configuration d’environnement d’exemple, ses routes, un README et une migration lorsque des données persistantes sont demandées. La validation impose la structure de service et accepte la syntaxe ES modules. Le backend doit être déployé séparément avant que le client puisse l’appeler.
+- Dans l’environnement Windows actuel, Node.js 22.12, Java 21 et le SDK Android sont détectés; le backend local peut compiler directement un APK sans URL de worker. Un backend Vercel ne peut toujours pas atteindre une machine Windows privée sans worker accessible depuis le navigateur ou relais réseau public; aucune URL distante n’est inventée automatiquement.
+
 ## Sources locales consultées
 
 - Référence : `builder-main/README.md`, `src/js/prompt.js`, `voice-input.js`, `templates.js`, `versions.js`, `app-tests.js`, `pwa.js`, `code-editor.js`, `src/tools/apps_and_sites/update_preview.js`, `publish.js`, et les guides sur les fonctionnalités et les apps mobiles.
 - Shark : `README.md`, `app.js`, `zip.js`, `server/src/engine/validation.js`, et `server/src/routes/public.js`.
 
+## Reprise des quatre optimisations — 29 novembre 2026
+
+| Optimisation | État dans le dépôt | Limite restante |
+|---|---|---|
+| Premier démarrage | L’assistant s’ouvre si aucune clé IA n’est configurée. Il vérifie la clé avant enregistrement local, teste Node, Java, la présence du SDK et de ses plateformes/outils, l’écriture et l’espace disque, le serveur et l’accès réseau au fournisseur. | Le signal réseau sans clé correspond à la joignabilité du fournisseur sélectionné; le test de clé confirme ensuite l’accès authentifié. |
+| Retouches ciblées | L’éditeur manuel garde brouillons, diff et versions. Les réponses IA peuvent modifier ou supprimer des fichiers isolés, et le serveur les fusionne au projet. Le prompt ne rend plus `index.html` obligatoire lors d’une modification. Les projets volumineux envoient les fichiers d’entrée, les dépendances HTML et les fichiers les plus pertinents. | En cas d’échec de validation, la réparation automatique peut encore recevoir l’ensemble du projet. Les tests fonctionnels des apps générées restent à construire. |
+| Modèles d’apps | La galerie expose maintenant TaskFlow et un tableau de bord commerce interactif, en plus des dix sites web. Les deux apps ont des textes FR/EN/AR, des filtres et actions de démonstration; elles sont présentes dans les deux catalogues. | Les données du tableau de bord commerce sont fictives et en mémoire. Un backend reste à créer et déployer pour la production. |
+| Build APK | Le cache local conserve les dépendances Capacitor et le verrouillage npm par version; les builds gardent un espace Android temporaire propre. L’API suit chaque compilation comme une tâche et affiche l’étape, un avancement indicatif par phase, le résultat et les erreurs de Gradle. | Le premier build nécessite Internet pour installer Capacitor et Gradle. Aucun APK n’a été compilé lors de cet audit statique. |
+
+L’interface servie depuis `server/public/` a été resynchronisée avec les fichiers du frontend racine; auparavant, le serveur local ne montrait pas l’assistant de configuration ni la catégorie « application web ». Aucune suite de tests ni compilation APK n’a été exécutée pendant cette reprise.

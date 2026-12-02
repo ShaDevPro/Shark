@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" fill="none">
+  <rect width="960" height="600" fill="#eff6ff"/>
+  <circle cx="792" cy="95" r="180" fill="#dbeafe"/>
+  <rect x="264" y="37" width="432" height="526" rx="54" fill="#171d2d"/>
+  <rect x="278" y="51" width="404" height="498" rx="42" fill="#f8fafc"/>
+  <rect x="427" y="62" width="106" height="20" rx="10" fill="#171d2d"/>
+  <text x="312" y="137" font-family="Arial,sans-serif" font-size="19" fill="#64748b">MONDAY, 24 JUNE</text>
+  <text x="312" y="179" font-family="Arial,sans-serif" font-weight="700" font-size="35" fill="#0f172a">My tasks</text>
+  <rect x="306" y="200" width="348" height="103" rx="22" fill="#1d4ed8"/>
+  <text x="330" y="239" font-family="Arial,sans-serif" font-size="17" fill="#dbeafe">WEEKLY PROGRESS</text>
+  <text x="330" y="279" font-family="Arial,sans-serif" font-weight="700" font-size="32" fill="white">4 of 7 done</text>
+  <rect x="306" y="321" width="348" height="63" rx="17" fill="white" stroke="#e2e8f0"/>
+  <circle cx="335" cy="352" r="12" fill="#2563eb"/><path d="m329 352 4 4 8-9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="360" y="358" font-family="Arial,sans-serif" font-size="17" fill="#0f172a">Review project brief</text>
+  <rect x="306" y="397" width="348" height="63" rx="17" fill="white" stroke="#e2e8f0"/>
+  <circle cx="335" cy="428" r="12" stroke="#94a3b8" stroke-width="2"/>
+  <text x="360" y="434" font-family="Arial,sans-serif" font-size="17" fill="#334155">Plan next sprint</text>
+  <rect x="306" y="473" width="348" height="52" rx="16" fill="#dbeafe"/>
+  <text x="480" y="506" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="17" fill="#1d4ed8">+  New task</text>
+</svg>

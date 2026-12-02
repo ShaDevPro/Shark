@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" fill="none">
+  <rect width="960" height="600" fill="#fff7ed"/>
+  <circle cx="795" cy="95" r="184" fill="#ffedd5"/>
+  <rect x="264" y="37" width="432" height="526" rx="54" fill="#252324"/>
+  <rect x="278" y="51" width="404" height="498" rx="42" fill="#fffaf5"/>
+  <rect x="427" y="62" width="106" height="20" rx="10" fill="#252324"/>
+  <text x="312" y="137" font-family="Arial,sans-serif" font-size="19" fill="#78716c">THE GOOD EDIT</text>
+  <text x="312" y="179" font-family="Arial,sans-serif" font-weight="700" font-size="33" fill="#292524">Shop the edit</text>
+  <rect x="579" y="110" width="74" height="34" rx="17" fill="#292524"/><text x="616" y="132" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="white">BAG  2</text>
+  <rect x="306" y="200" width="164" height="192" rx="19" fill="#f5e9dc"/>
+  <rect x="490" y="200" width="164" height="192" rx="19" fill="#e9eddf"/>
+  <rect x="340" y="228" width="96" height="92" rx="16" fill="#d7aa7d"/><path d="M360 230c2-24 54-24 56 0" stroke="#9a6b43" stroke-width="8" stroke-linecap="round"/>
+  <rect x="531" y="231" width="82" height="93" rx="35" fill="#78936f"/><path d="M551 232c0-27 42-27 42 0" stroke="#506a49" stroke-width="7" stroke-linecap="round"/>
+  <text x="320" y="348" font-family="Arial,sans-serif" font-size="15" fill="#292524">Everyday tote</text><text x="320" y="375" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#292524">€ 28.00</text>
+  <text x="504" y="348" font-family="Arial,sans-serif" font-size="15" fill="#292524">Linen bottle</text><text x="504" y="375" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#292524">€ 18.00</text>
+  <rect x="306" y="409" width="164" height="102" rx="18" fill="#eee7f7"/><rect x="490" y="409" width="164" height="102" rx="18" fill="#f3e9df"/>
+  <circle cx="388" cy="455" r="31" fill="#bfa2df"/><circle cx="572" cy="455" r="31" fill="#d89b7d"/>
+  <text x="388" y="466" text-anchor="middle" font-family="Arial,sans-serif" font-size="28">✦</text><text x="572" y="466" text-anchor="middle" font-family="Arial,sans-serif" font-size="28">◉</text>
+</svg>

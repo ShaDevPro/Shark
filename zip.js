@@ -11,14 +11,63 @@ function crc32(bytes) {
 
 function normalizePath(raw) {
   const path = String(raw || '').replace(/\\/g, '/');
-  if (!path || path.startsWith('/') || path.split('/').some((part) => !part || part === '.' || part === '..')) {
+  const name = path.split('/').at(-1)?.toLowerCase();
+  if (!path || path.startsWith('/') || path.split('/').some((part) => !part || part === '.' || part === '..')
+    || name === '.env' || (name?.startsWith('.env.') && name !== '.env.example')) {
     throw new Error('Chemin de fichier invalide dans le projet.');
   }
   return path;
 }
 
-export function createProjectZip(files) {
-  const entries = Object.entries(files || {});
+function pwaFiles(files, options = {}) {
+  const entries = Object.entries(files || {}).map(([name, content]) => [normalizePath(name), content]);
+  if (options.includePwa === false) return entries;
+  if (!files?.['index.html']) return entries;
+  const names = new Set(entries.map(([name]) => name));
+  const appName = String(options.appName || 'Shark app').trim().slice(0, 60) || 'Shark app';
+  const safeSlug = appName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app';
+  let html = String(files['index.html']);
+  if (!names.has('manifest.webmanifest') && !names.has('manifest.json')) {
+    const icons = [];
+    for (const size of ['192', '512']) {
+      const image = options.brandIcons?.[size];
+      if (!(image instanceof Uint8Array) || !image.length) continue;
+      const path = `icons/icon-${size}.png`;
+      if (!names.has(path)) entries.push([path, image]);
+      names.add(path);
+      icons.push({ src: path, sizes: `${size}x${size}`, type: 'image/png', purpose: size === '512' ? 'any maskable' : 'any' });
+    }
+    entries.push(['manifest.webmanifest', JSON.stringify({
+      id: './', name: appName, short_name: appName.slice(0, 16), description: appName,
+      start_url: './', scope: './', display: 'standalone', background_color: '#ffffff', theme_color: '#18181b',
+      icons,
+    }, null, 2)]);
+    names.add('manifest.webmanifest');
+    if (!/<link\b[^>]*rel=["']manifest["']/i.test(html)) html = html.replace(/<head\b[^>]*>/i, (head) => `${head}\n<link rel="manifest" href="manifest.webmanifest">`);
+  }
+  if (!names.has('service-worker.js')) {
+    const assets = [...names].filter((name) => !name.endsWith('.map') && !name.startsWith('.') && !/^backend\//i.test(name)).map((name) => `./${name}`);
+    const prefix = `shark-${safeSlug}-`;
+    const worker = `const PREFIX=${JSON.stringify(prefix)};\nconst CACHE=PREFIX+'v1';\nconst FILES=${JSON.stringify([...new Set(['./', ...assets])])};\nconst PATHS=new Set(FILES.map(file=>new URL(file,self.location).pathname));\nself.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));\nself.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(PREFIX)&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));\nself.addEventListener('fetch',event=>{if(event.request.method!=='GET')return;const url=new URL(event.request.url);if(url.origin!==self.location.origin||!PATHS.has(url.pathname))return;event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}return response;})));});\n`;
+    entries.push(['service-worker.js', worker]);
+    if (!/<script\b[^>]*src=["'](?:\.\/)?service-worker\.js["']/i.test(html)) {
+      const registration = `<script>if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>`;
+      html = /<\/body\s*>/i.test(html) ? html.replace(/<\/body\s*>/i, `${registration}\n</body>`) : `${html}\n${registration}`;
+    }
+  }
+  const index = entries.findIndex(([name]) => name === 'index.html');
+  entries[index] = ['index.html', html];
+  const copy = options.locale === 'en'
+    ? '# Shark PWA\n\nThis web ZIP includes a web app manifest and an offline service worker. Serve it over HTTPS or localhost to install it. External services and assets still need an internet connection.\n'
+    : options.locale === 'ar'
+      ? '# تطبيق Shark للويب\n\nيتضمن ملف الويب بيان تطبيق وعامل خدمة للعمل دون اتصال. استضفه عبر HTTPS أو localhost لتثبيته. تظل الخدمات والموارد الخارجية بحاجة إلى اتصال بالإنترنت.\n'
+      : '# PWA Shark\n\nCe ZIP Web inclut un manifeste d’application et un service worker hors ligne. Servez-le en HTTPS ou sur localhost pour l’installer. Les services et ressources externes nécessitent toujours Internet.\n';
+  entries.push(['PWA-INFO.md', copy]);
+  return entries;
+}
+
+export function createProjectZip(files, options = {}) {
+  const entries = pwaFiles(files, options);
   if (!entries.length) throw new Error('Le projet ne contient aucun fichier.');
   if (entries.length > 80) throw new Error('Le projet contient trop de fichiers pour être exporté.');
   const localParts = [];
@@ -33,7 +82,10 @@ export function createProjectZip(files) {
   for (const [rawPath, content] of entries) {
     const path = normalizePath(rawPath);
     const name = encoder.encode(path);
-    const data = content instanceof Uint8Array ? content : encoder.encode(String(content));
+    const encoded = typeof content === 'string' ? content.match(/^data:[^,]*;base64,([\s\S]*)$/i)?.[1] : null;
+    const data = content instanceof Uint8Array ? content : encoded != null
+      ? Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0))
+      : encoder.encode(String(content));
     if (name.length > 65535 || data.length > 0xffffffff) throw new Error(`Fichier trop volumineux : ${path}`);
     const checksum = crc32(data);
 
@@ -78,14 +130,21 @@ function safeMarkdown(value) {
   return String(value || 'Shark mobile app').replace(/[\r\n]+/g, ' ').replace(/[\\`*_{}\[\]()#+.!|>]/g, '\\$&');
 }
 
-function mobileReadme(appName, locale) {
+function mobileReadme(appName, locale, hasBackend = false) {
   const name = safeMarkdown(appName);
   const copies = {
-    fr: `# ${name}\n\nCe ZIP contient votre projet web emballé dans une application mobile Capacitor. L’icône Shark se trouve dans resources/icon.png.\n\n## Android\n\n1. Installez Node.js 22 ou plus récent, Java 21 ou plus récent et le SDK Android via Android Studio.\n2. Sur Windows, lancez le script build-android.bat. Il prépare le projet Android, applique l’icône Shark et compile un APK de test.\n3. Récupérez l’APK dans dist/app-debug.apk.\n\nCet APK sert aux tests. La publication sur Google Play nécessite une version de production signée.\n\n## iOS\n\nLa compilation iOS nécessite macOS et Xcode. Sur un Mac, lancez sh build-ios.sh, puis ouvrez le projet dans Xcode et définissez son icône depuis resources/icon.png. Pour produire une IPA distribuable, configurez la signature et le profil de provisioning dans Xcode.\n\n## Mettre à jour l’app\n\nRemplacez les fichiers sous www/, puis lancez npx cap sync avant de recompiler la plateforme native.\n`,
-    en: `# ${name}\n\nThis ZIP contains your web project packaged as a Capacitor mobile app. The Shark app icon is in resources/icon.png.\n\n## Android\n\n1. Install Node.js 22 or newer, Java 21 or newer, and the Android SDK through Android Studio.\n2. On Windows, run build-android.bat. It prepares the Android project, applies the Shark icon, and builds a debug APK.\n3. Find the APK at dist/app-debug.apk.\n\nThis APK is for testing. Publishing on Google Play requires a signed release build.\n\n## iOS\n\nBuilding iOS apps requires macOS and Xcode. On a Mac, run sh build-ios.sh, then open the project in Xcode and set its icon from resources/icon.png. To create a distributable IPA, configure signing and a provisioning profile in Xcode.\n\n## Update the app\n\nReplace files under www/, then run npx cap sync before rebuilding the native platform.\n`,
-    ar: `# ${name}\n\nيحتوي ملف ZIP هذا على مشروع الويب داخل تطبيق هاتف باستخدام Capacitor. ستجد أيقونة Shark في resources/icon.png.\n\n## Android\n\n1. ثبّت Node.js 22 أو أحدث وJava 21 أو أحدث وحزمة Android SDK عبر Android Studio.\n2. على Windows شغّل build-android.bat. يجهز السكربت مشروع Android ويطبق أيقونة Shark ثم يبني APK للاختبار.\n3. ستجد ملف APK في dist/app-debug.apk.\n\nملف APK مخصص للاختبار. يتطلب النشر على Google Play إنشاء نسخة إنتاج موقعة.\n\n## iOS\n\nيتطلب بناء تطبيقات iOS نظام macOS وXcode. على جهاز Mac شغّل sh build-ios.sh ثم افتح المشروع في Xcode وحدد أيقونته من resources/icon.png. لإنشاء ملف IPA قابل للتوزيع، أعد إعداد التوقيع وملف provisioning في Xcode.\n\n## تحديث التطبيق\n\nاستبدل الملفات داخل www/ ثم شغّل npx cap sync قبل إعادة بناء التطبيق الأصلي.\n`,
+    fr: `# ${name}\n\nCe ZIP contient votre projet web emballé dans une application mobile Capacitor. L’icône Shark se trouve dans resources/icon.png.\n\n## Android\n\n1. Installez Node.js 22 ou plus récent, Java 21 ou plus récent et le SDK Android via Android Studio.\n2. Sur Windows, lancez build-android.bat. Il prépare le projet Android, applique l’icône Shark et compile un APK release non signé.\n3. Récupérez l’APK dans dist/app-release-unsigned.apk.\n\nCet APK non signé sert de livrable de test et doit être signé avant distribution publique.\n\n## iOS\n\nLa compilation iOS nécessite macOS et Xcode. Sur un Mac, lancez sh build-ios.sh, puis ouvrez le projet dans Xcode et définissez son icône depuis resources/icon.png. Pour produire une IPA distribuable, configurez la signature et le profil de provisioning dans Xcode.\n\n## Mettre à jour l’app\n\nRemplacez les fichiers sous www/, puis lancez npx cap sync avant de recompiler la plateforme native.\n`,
+    en: `# ${name}\n\nThis ZIP contains your web project packaged as a Capacitor mobile app. The Shark app icon is in resources/icon.png.\n\n## Android\n\n1. Install Node.js 22 or newer, Java 21 or newer, and the Android SDK through Android Studio.\n2. On Windows, run build-android.bat. It prepares the Android project, applies the Shark icon, and builds an unsigned release APK.\n3. Find the APK at dist/app-release-unsigned.apk.\n\nThis unsigned APK is a test deliverable and must be signed before public distribution.\n\n## iOS\n\nBuilding iOS apps requires macOS and Xcode. On a Mac, run sh build-ios.sh, then open the project in Xcode and set its icon from resources/icon.png. To create a distributable IPA, configure signing and a provisioning profile in Xcode.\n\n## Update the app\n\nReplace files under www/, then run npx cap sync before rebuilding the platform.\n`,
+    ar: `# ${name}\n\nيحتوي ملف ZIP هذا على مشروع الويب داخل تطبيق هاتف باستخدام Capacitor. ستجد أيقونة Shark في resources/icon.png.\n\n## Android\n\n1. ثبّت Node.js 22 أو أحدث وJava 21 أو أحدث وحزمة Android SDK عبر Android Studio.\n2. على Windows شغّل build-android.bat. يجهز السكربت مشروع Android ويطبق أيقونة Shark ثم يبني APK إصدار غير موقّع.\n3. ستجد ملف APK في dist/app-release-unsigned.apk.\n\nملف APK غير موقّع للتجربة ويجب توقيعه قبل التوزيع العام.\n\n## iOS\n\nيتطلب بناء تطبيقات iOS نظام macOS وXcode. على جهاز Mac شغّل sh build-ios.sh ثم افتح المشروع في Xcode وحدد أيقونته من resources/icon.png. لإنشاء IPA قابل للتوزيع، أعد إعداد التوقيع وملف provisioning في Xcode.\n\n## تحديث التطبيق\n\nاستبدل الملفات داخل www/ ثم شغّل npx cap sync قبل إعادة بناء المنصة.\n`,
   };
-  return copies[locale] || copies.fr;
+  const readme = copies[locale] || copies.fr;
+  if (!hasBackend) return readme;
+  const backendNote = {
+    fr: 'Ce ZIP contient aussi les sources de votre backend Node.js dans backend/. Le backend reste un service séparé et n’est pas intégré à l’APK. Déployez-le sur une URL HTTPS, renseignez cette URL dans www/api/config.js, puis reconstruisez l’application mobile.',
+    en: 'This ZIP also includes your Node.js backend source in backend/. The backend remains a separate service and is not bundled into the APK. Deploy it to an HTTPS URL, set that URL in www/api/config.js, then rebuild the mobile app.',
+    ar: 'يتضمن هذا الملف أيضًا مصادر خادم Node.js داخل backend/. يظل الخادم خدمة مستقلة ولا يُضمّن في APK. انشره على عنوان HTTPS، ثم أضف العنوان في www/api/config.js وأعد بناء تطبيق الهاتف.',
+  }[locale] || 'Ce ZIP contient aussi les sources de votre backend Node.js dans backend/. Le backend reste un service séparé et n’est pas intégré à l’APK. Déployez-le sur une URL HTTPS, renseignez cette URL dans www/api/config.js, puis reconstruisez l’application mobile.';
+  return readme.replace('\n## Android\n', `\n${backendNote}\n\n## Android\n`);
 }
 
 const androidBuildScript = String.raw`@echo off
@@ -139,18 +198,23 @@ if exist "resources\icon.png" (
   )
 )
 
-echo Building the Android debug APK...
+echo Building the unsigned Android release APK...
 pushd android
-call gradlew.bat assembleDebug
+call gradlew.bat assembleRelease
 set "SHARK_BUILD_RESULT=%ERRORLEVEL%"
 popd
 if not "%SHARK_BUILD_RESULT%"=="0" exit /b %SHARK_BUILD_RESULT%
 
 if not exist "dist" mkdir "dist"
-copy /y "android\app\build\outputs\apk\debug\app-debug.apk" "dist\app-debug.apk" >nul
+if exist "android\app\build\outputs\apk\release\app-release-unsigned.apk" (
+  copy /y "android\app\build\outputs\apk\release\app-release-unsigned.apk" "dist\app-release-unsigned.apk" >nul
+) else (
+  echo The unsigned Android release APK was not produced.
+  exit /b 1
+)
 if errorlevel 1 exit /b 1
 echo.
-echo APK ready: %CD%\dist\app-debug.apk
+echo Unsigned APK ready: %CD%\dist\app-release-unsigned.apk
 endlocal
 `;
 
@@ -172,7 +236,11 @@ export function createMobileProjectZip(files, { appName = 'Shark app', locale = 
   }
 
   const slug = mobileSlug(appName);
-  const project = Object.fromEntries(normalized.map(([path, content]) => [path.startsWith('www/') ? path : `www/${path}`, content]));
+  const hasBackend = normalized.some(([path]) => /^backend\//i.test(path));
+  const project = Object.fromEntries(normalized.map(([path, content]) => [
+    /^backend\//i.test(path) ? path : path.startsWith('www/') ? path : `www/${path}`,
+    content,
+  ]));
   if (brandIcon instanceof Uint8Array && brandIcon.length) project['resources/icon.png'] = brandIcon;
   project['package.json'] = JSON.stringify({
     name: `shark-${slug}`,
@@ -193,6 +261,6 @@ export function createMobileProjectZip(files, { appName = 'Shark app', locale = 
   }, null, 2);
   project['build-android.bat'] = androidBuildScript;
   project['build-ios.sh'] = iosBuildScript;
-  project['README-MOBILE.md'] = mobileReadme(appName, locale);
+  project['README-MOBILE.md'] = mobileReadme(appName, locale, hasBackend);
   return createProjectZip(project);
 }

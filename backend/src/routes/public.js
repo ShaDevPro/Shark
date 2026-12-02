@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { q } from '../db.js';
+import { bundleFiles } from '../engine/prompts.js';
 
 const router = Router();
 
@@ -10,12 +11,13 @@ const SANDBOX_CSP = 'sandbox allow-scripts allow-forms allow-modals allow-popups
 // Lien de partage public : /share/:id
 router.get('/share/:id', async (req, res, next) => {
   try {
-    const { rows } = await q('SELECT html, shared FROM projects WHERE id = $1', [String(req.params.id).slice(0, 64)]);
+    const { rows } = await q('SELECT html, files, shared FROM projects WHERE id = $1', [String(req.params.id).slice(0, 64)]);
     const p = rows[0];
     if (!p || !p.shared || !p.html) return res.status(404).type('html').send(notFound());
     res.setHeader('Content-Security-Policy', SANDBOX_CSP);
     res.setHeader('Cache-Control', 'public, max-age=30');
-    res.type('html').send(p.html);
+    const html = p.files && Object.keys(p.files).length ? bundleFiles(p.files) : p.html;
+    res.type('html').send(html || p.html);
   } catch (e) { next(e); }
 });
 

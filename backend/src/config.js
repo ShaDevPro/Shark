@@ -5,7 +5,7 @@ function prettify(id) {
   return name.replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-const provider = (env.AI_PROVIDER || (env.NVIDIA_API_KEY ? 'nvidia' : 'openrouter')).trim().toLowerCase();
+const provider = (env.AI_PROVIDER || 'openrouter').trim().toLowerCase();
 const DEFAULT_MODELS = provider === 'nvidia' ? [
   'minimaxai/minimax-m3.1-flash|MiniMax Flash',
 ] : [
@@ -47,6 +47,13 @@ const requestedMobileBuildPlatforms = [...new Set((env.MOBILE_BUILD_PLATFORMS ||
 const mobileBuildPlatforms = Buffer.byteLength(mobileBuildTokenSecret) >= 32
   ? requestedMobileBuildPlatforms.filter((platform) => mobileBuildWorkerUrls[platform])
   : [];
+function secureServiceUrl(value) {
+  try {
+    const parsed = new URL(String(value || ''));
+    const localHttp = env.NODE_ENV !== 'production' && parsed.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(parsed.hostname);
+    return parsed.protocol === 'https:' || localHttp ? parsed.toString().replace(/\/+$/, '') : '';
+  } catch { return ''; }
+}
 
 export const config = {
   appName: env.APP_NAME || 'Shark',
@@ -71,6 +78,9 @@ export const config = {
   aiEndpoint: provider === 'nvidia'
     ? (env.NVIDIA_API_URL || 'https://integrate.api.nvidia.com/v1/chat/completions')
     : (env.OPENROUTER_API_URL || 'https://openrouter.ai/api/v1/chat/completions'),
+  speechTranscriptionUrl: secureServiceUrl(env.SPEECH_TRANSCRIPTION_URL),
+  speechTranscriptionApiKey: env.SPEECH_TRANSCRIPTION_API_KEY || '',
+  speechTranscriptionModel: env.SPEECH_TRANSCRIPTION_MODEL || 'whisper-1',
   models,
   maxTokens: Number(env.MAX_TOKENS || 16000),
   rateLimitPerHour: Number(env.RATE_LIMIT_PER_HOUR || 30),

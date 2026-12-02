@@ -8,8 +8,8 @@ const normalize = (text) => String(text || '')
   .replace(/\s+/g, ' ')
   .trim();
 
-const product = /\b(apps?|applications?|sites?|website|web app|pages?|interfaces?|outils?|jeux?|portfolios?|calculatrices?|dashboards?|tableaux de bord)\b/;
-const arabicProduct = /(?:تطبيق|موقع|صفحة|واجهة|أداة|لعبة|محفظة أعمال|حاسبة|لوحة تحكم|منصة)/;
+const product = /\b(apps?|applications?|sites?|website|web app|pages?|interfaces?|outils?|jeux?|portfolios?|calculatrices?|dashboards?|tableaux de bord|backends?|back[\s-]?end|apis?|servers?|services?)\b/;
+const arabicProduct = /(?:تطبيق|موقع|صفحة|واجهة|أداة|لعبة|محفظة أعمال|حاسبة|لوحة تحكم|منصة|خادم|خدمات)/;
 const greeting = /^(bonjour|salut|coucou|bonsoir|hello|hi|hey|yo|مرحبا|مرحباً|اهلا|اهلاً|السلام عليكم)(?:\s+shark)?$/;
 const questionLead = /^(comment|pourquoi|qu'est-ce|qu'est ce|c'est quoi|que fait|quel|quelle|quels|quelles|est-ce que|est ce que|peux-tu|peux tu|tu peux|can you|what|how|why|who|explique|explique-moi|parle-moi|dis-moi)\b/;
 const questionLeadArabic = /^(?:كيف|لماذا|ما|ماذا|هل|من|اشرح|ما هو|ما هي)/;
@@ -20,15 +20,17 @@ const politeBuildArabic = /^(?:هل يمكنك|ممكن|تقدر|هل تستطي
 const editAction = /^(?:ajoute|ajouter|ajoutons|modifie|modifier|change|changer|remplace|remplacer|supprime|supprimer|enleve|enlever|corrige|corriger|ameliore|ameliorer|optimise|optimiser|rends|rendre|utilise|utiliser|ajuste|ajuster|mets|mettre|add|change|update|remove|delete|fix|improve|replace|use|make)\b/;
 const editActionArabic = /^(?:اضف|عدل|غير|استبدل|احذف|حسن|اصلح|اجعل|استخدم)/;
 const politeEdit = /^(?:(?:peux-tu|peux tu|tu peux|could you|can you)(?:\s+me)?|est-ce que tu peux|est ce que tu peux)\s+(?:ajouter|modifier|changer|remplacer|supprimer|enlever|corriger|ameliorer|optimiser|add|change|update|remove|fix|improve|replace|make)\b/;
+const projectAccessCheck = /\b(?:acces|access|accede|acceder|accessible|see|voir|vois|inspect|inspecte|inspecter|verifie|verifier|check|verify|read|lis|lire|examine|examiner|explore|explorer)\b.{0,90}\b(?:projet|project|fichier|fichiers|file|files|code|source|application|app)\b|\b(?:as-tu|as tu|tu as|t['’]as|do you have|can you|peux-tu|peux tu|est-ce que tu peux|est ce que tu peux)\b.{0,80}\b(?:acces|access|accede|acceder|accessible|see|voir)\b.{0,50}\b(?:projet|project|fichier|fichiers|file|files|code|source|application|app)\b|(?:هل|تستطيع|يمكنك).{0,35}(?:الوصول|رؤية|فحص|قراءة).{0,35}(?:المشروع|ملفات|الكود|التطبيق)/u;
 const wantsProject = /^(?:je veux|je souhaite|j'aimerais|je voudrais|i want)\s+(?:(?:que tu\s+)?(?:creer|construire|developper|generer|concevoir|faire)\s+)?(?:un|une|mon|ma|mes|des|a|an|the|app|application|site|website|page|interface|outil|jeu|portfolio|calculatrice|dashboard)\b/;
 const wantsProjectArabic = /^(?:اريد|ارغب|اتمنى)(?:\s+(?:ان|في|لي))?(?:\s+(?:انشئ|انشاء|ابني|بناء|اصمم|تصميم|اطور|تطوير))?\s*(?:لي\s*)?(?:تطبيق|موقع|صفحة|واجهة|اداة|لعبة|منصة)/;
-const productStart = /^(?:a|an|the|un|une|mon|ma|mes|des|le|la|l')?\s*(?:apps?|applications?|sites?|website|web app|pages?|interfaces?|outils?|jeux?|portfolios?|calculatrices?|dashboards?|tableaux de bord)\b/;
-const productStartArabic = /^(?:تطبيق|موقع|صفحة|واجهة|أداة|لعبة|محفظة أعمال|حاسبة|لوحة تحكم|منصة)/;
+const productStart = /^(?:a|an|the|un|une|mon|ma|mes|des|le|la|l')?\s*(?:apps?|applications?|sites?|website|web app|pages?|interfaces?|outils?|jeux?|portfolios?|calculatrices?|dashboards?|tableaux de bord|backends?|back[\s-]?end|apis?|servers?|services?)\b/;
+const productStartArabic = /^(?:تطبيق|موقع|صفحة|واجهة|أداة|لعبة|محفظة أعمال|حاسبة|لوحة تحكم|منصة|خادم|خدمات)/;
 
-/** True only when the message asks Shark to produce a web project. */
+/** Routes project creation and explicit work or access checks on an open project. */
 export function isProjectPrompt(text, { existingProject = false } = {}) {
   const prompt = normalize(text).replace(/^(bonjour|salut|coucou|bonsoir|hello|hi|hey|yo|bonjour shark|salut shark|مرحبا|مرحباً|السلام عليكم)[\s,!.:-]*/i, '').trim();
   if (!prompt) return false;
+  if (existingProject && projectAccessCheck.test(prompt)) return true;
   if (existingProject && (editAction.test(prompt) || politeEdit.test(prompt) || editActionArabic.test(prompt))) return true;
   if (!product.test(prompt) && !arabicProduct.test(prompt)) return false;
 

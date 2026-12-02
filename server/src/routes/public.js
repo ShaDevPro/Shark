@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { projectIndex, readProject } from '../db.js';
+import { bundleFiles } from '../engine/prompts.js';
 
 const router = Router();
 
@@ -19,7 +20,10 @@ router.get('/share/:id', async (req, res, next) => {
     if (!p?.html) return res.status(404).type('html').send(notFound());
     res.setHeader('Content-Security-Policy', SANDBOX_CSP);
     res.setHeader('Cache-Control', 'no-store');
-    res.type('html').send(p.html);
+    const html = p.target === 'web-vite'
+      ? p.html
+      : p.files && Object.keys(p.files).length ? bundleFiles(p.files) : p.html;
+    res.type('html').send(html || p.html);
   } catch (e) { next(e); }
 });
 

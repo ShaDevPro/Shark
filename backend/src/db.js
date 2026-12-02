@@ -34,6 +34,19 @@ export function q(text, params) {
   return getPool().query(text, params);
 }
 
+export async function transaction(run) {
+  const client = await getPool().connect();
+  try {
+    await client.query('BEGIN');
+    const result = await run((text, params) => client.query(text, params));
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw error;
+  } finally { client.release(); }
+}
+
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
   id            TEXT PRIMARY KEY,

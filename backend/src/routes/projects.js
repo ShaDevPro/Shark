@@ -1,18 +1,46 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
 import { config } from '../config.js';
-import { q } from '../db.js';
+import { q, transaction } from '../db.js';
 import { requireUser, hitLimit } from '../auth.js';
 import { wrap, HttpError } from '../errors.js';
 import { getOwnProject, serializeProject, metaProject } from '../projects.js';
 import { runGeneration } from '../engine/generate.js';
-import { isNativeIosAppRequest } from '../engine/prompts.js';
+import { bundleFiles, isNativeIosAppRequest } from '../engine/prompts.js';
 import { refreshModels, selectedModel, modelForImages } from '../models.js';
 import { prepareAttachments, AttachmentError } from '../engine/attachments.js';
 import { createMobileBuildToken, mobileProjectDigest } from '../mobile-build-token.js';
+import { getReferenceTemplate } from '../template-catalog.js';
+import { publishProjectToGitHub } from '../github-publish.js';
 
 const router = Router();
 router.use(requireUser);
+
+router.post('/from-template', wrap(async (req, res) => {
+  const locale = ['fr', 'en', 'ar'].includes(req.body?.locale) ? req.body.locale : 'fr';
+  const template = await getReferenceTemplate(String(req.body?.templateId || ''), locale);
+  if (!template) throw new HttpError(404, 'Modèle introuvable.');
+  const { metadata } = template;
+  const name = (locale === 'en' ? metadata.nameEn : locale === 'ar' ? metadata.nameAr : metadata.name).slice(0, 80);
+  const summary = locale === 'en' ? metadata.descriptionEn : locale === 'ar' ? metadata.descriptionAr : metadata.description;
+  const now = Date.now(), id = crypto.randomUUID(), versionId = crypto.randomUUID();
+  const version = { id: versionId, html: template.html, files: template.files, prompt: `Template: ${metadata.slug}`, model: null, createdAt: now };
+  const intro = locale === 'en' ? 'Starter template imported. Describe the changes you want to make.'
+    : locale === 'ar' ? 'تم استيراد قالب البداية. صف التعديلات التي تريدها.'
+      : 'Modèle de départ importé. Décrivez les changements que vous souhaitez apporter.';
+  const messages = [{ id: crypto.randomUUID(), role: 'assistant', content: intro, versionId, createdAt: now }];
+  const row = await transaction(async (query) => {
+    const { rows } = await query(
+      `INSERT INTO projects (id, user_id, name, summary, shared, html, files, current_version, messages, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, FALSE, $5, $6::jsonb, $7, $8::jsonb, $9, $9) RETURNING *`,
+      [id, req.user.id, name, summary, template.html, JSON.stringify(template.files), versionId, JSON.stringify(messages), now],
+    );
+    await query('INSERT INTO versions (id, project_id, html, files, prompt, model, created_at) VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7)',
+      [versionId, id, template.html, JSON.stringify(template.files), version.prompt, null, now]);
+    return rows[0];
+  });
+  res.status(201).json({ project: await serializeProject(row, [{ id: versionId, prompt: version.prompt, model: null, createdAt: now }]) });
+}));
 
 // Liste des projets
 router.get('/', wrap(async (req, res) => {
@@ -51,6 +79,36 @@ router.patch('/:id', wrap(async (req, res) => {
     [p.id, name, shared, Date.now()],
   );
   res.json({ project: await serializeProject(rows[0]) });
+}));
+
+router.patch('/:id/files', wrap(async (req, res) => {
+  const files = req.body?.files;
+  if (!files || typeof files !== 'object' || Array.isArray(files)) throw new HttpError(400, 'La liste des fichiers est invalide.');
+  const entries = Object.entries(files);
+  if (!entries.length || entries.length > 40 || !Object.hasOwn(files, 'index.html')) throw new HttpError(400, 'Le projet doit contenir index.html et au maximum 40 fichiers.');
+  const valid = entries.every(([name, value]) => /^[\w./-]{1,180}$/.test(name) && !name.split('/').some((part) => !part || part === '.' || part === '..') && typeof value === 'string');
+  if (!valid) throw new HttpError(400, 'Un nom ou un contenu de fichier est invalide.');
+  if (entries.reduce((sum, [, value]) => sum + Buffer.byteLength(value), 0) > 3 * 1024 * 1024) {
+    throw new HttpError(413, 'Le projet dépasse la limite de 3 Mo pour une édition manuelle.');
+  }
+  const html = bundleFiles(files);
+  if (!html) throw new HttpError(400, 'Impossible de créer l’aperçu à partir de ces fichiers.');
+  const baseVersionId = req.body?.baseVersionId || null;
+  const versionId = crypto.randomUUID(), now = Date.now();
+  const row = await transaction(async (query) => {
+    const { rows: currentRows } = await query('SELECT * FROM projects WHERE id = $1 AND user_id = $2 FOR UPDATE', [String(req.params.id), req.user.id]);
+    const project = currentRows[0];
+    if (!project) throw new HttpError(404, 'Projet introuvable');
+    if ((project.current_version || null) !== baseVersionId) throw new HttpError(409, 'Le projet a changé depuis l’ouverture de l’éditeur. Rechargez-le avant d’enregistrer.');
+    await query('INSERT INTO versions (id, project_id, html, files, prompt, model, created_at) VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7)',
+      [versionId, project.id, html, JSON.stringify(files), 'Édition manuelle', null, now]);
+    const { rows } = await query(
+      'UPDATE projects SET html = $2, files = $3::jsonb, current_version = $4, updated_at = $5 WHERE id = $1 RETURNING *',
+      [project.id, html, JSON.stringify(files), versionId, now],
+    );
+    return rows[0];
+  });
+  res.json({ project: await serializeProject(row) });
 }));
 
 // Suppression
@@ -134,6 +192,15 @@ router.post('/:id/build/:platform', wrap(async (req, res) => {
   }, config.mobileBuildTokenSecret);
   res.setHeader('Cache-Control', 'no-store');
   res.json({ workerUrl: config.mobileBuildWorkerUrls[platform], token });
+}));
+
+router.post('/:id/github/publish', wrap(async (req, res) => {
+  const project = await getOwnProject(req.params.id, req.user.id);
+  if (!project.html) throw new HttpError(400, 'Générez une app avant de la publier sur GitHub.');
+  await hitLimit(`github-publish:${req.user.id}`, 3, 3600 * 1000);
+  const result = await publishProjectToGitHub(project, req.body || {});
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(result);
 }));
 
 // Génération (flux NDJSON)

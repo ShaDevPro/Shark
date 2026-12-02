@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7fa">
+  <title>Taskflow — Espace de travail</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Taskflow"><span class="brand-mark">✓</span><span>Taskflow</span></a>
+      <p class="nav-label" data-i18n="workspace">Espace de travail</p>
+      <nav class="nav-list" aria-label="Navigation">
+        <button class="nav-item active" type="button"><span class="nav-icon">◷</span><span data-i18n="myTasks">Mes tâches</span><span class="nav-count" id="navOpenCount">0</span></button>
+        <button class="nav-item" type="button" data-filter="today"><span class="nav-icon">▦</span><span data-i18n="today">Aujourd’hui</span></button>
+        <button class="nav-item" type="button" data-filter="done"><span class="nav-icon">✓</span><span data-i18n="completed">Terminées</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="avatar">S</div><div><strong data-i18n="personalSpace">Espace personnel</strong><small data-i18n="freePlan">Plan gratuit</small></div><span class="more">···</span></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div class="breadcrumb"><span data-i18n="workspace">Espace de travail</span><span>/</span><strong data-i18n="overview">Vue d’ensemble</strong></div><div class="topbar-actions"><span class="today-label" id="todayLabel"></span><button class="avatar small" type="button" aria-label="Profile">S</button></div></header>
+      <section class="page-heading"><div><p class="eyebrow" data-i18n="goodMorning">BONJOUR</p><h1 data-i18n="heading">Garde le cap sur l’essentiel.</h1><p data-i18n="intro">Une vue claire de tes tâches et de tes priorités.</p></div><button id="addTaskBtn" class="primary-button" type="button"><span>＋</span><span data-i18n="newTask">Nouvelle tâche</span></button></section>
+
+      <section class="stats-grid" aria-label="Task summary">
+        <article class="stat-card"><div class="stat-top"><span data-i18n="totalTasks">Tâches ouvertes</span><span class="stat-symbol violet">◷</span></div><strong id="openCount">0</strong><small data-i18n="acrossProjects">Toutes les tâches actives</small></article>
+        <article class="stat-card"><div class="stat-top"><span data-i18n="dueToday">À faire aujourd’hui</span><span class="stat-symbol amber">◫</span></div><strong id="todayCount">0</strong><small data-i18n="keepMomentum">Garde ton rythme</small></article>
+        <article class="stat-card"><div class="stat-top"><span data-i18n="completedThisWeek">Terminées</span><span class="stat-symbol green">✓</span></div><strong id="doneCount">0</strong><small data-i18n="greatProgress">Beau travail, continue</small></article>
+      </section>
+
+      <section class="tasks-panel">
+        <div class="panel-heading"><div><h2 data-i18n="taskList">Liste des tâches</h2><p data-i18n="taskListHint">Organise ta journée, une étape à la fois.</p></div><label class="search-box"><span>⌕</span><input id="taskSearch" type="search" data-i18n-placeholder="searchTasks" placeholder="Rechercher une tâche"></label></div>
+        <div class="filters" role="group" aria-label="Task filters"><button class="filter-button active" type="button" data-filter="all" data-i18n="allTasks">Toutes</button><button class="filter-button" type="button" data-filter="open" data-i18n="inProgress">À faire</button><button class="filter-button" type="button" data-filter="done" data-i18n="completed">Terminées</button></div>
+        <ul id="taskList" class="task-list" aria-live="polite"></ul>
+        <div id="emptyState" class="empty-state" hidden><span>✦</span><strong data-i18n="nothingHere">Tout est à jour.</strong><p data-i18n="emptyHint">Ajoute une tâche pour commencer.</p></div>
+        <footer class="panel-footer"><span id="taskFooter">0 task(s)</span><button id="clearDoneBtn" class="text-button" type="button" data-i18n="clearCompleted">Effacer les tâches terminées</button></footer>
+      </section>
+      <p class="local-note" data-i18n="localNote">Modèle de démonstration : les tâches sont enregistrées dans ce navigateur. Connecte un backend pour les synchroniser entre appareils.</p>
+    </main>
+  </div>
+
+  <dialog id="taskDialog" class="task-dialog"><form id="taskForm" method="dialog">
+    <div class="dialog-head"><div><p class="eyebrow" data-i18n="taskDetails">DÉTAILS</p><h2 data-i18n="createTask">Créer une tâche</h2></div><button class="icon-button" type="button" id="closeTaskDialog" aria-label="Close">×</button></div>
+    <label class="field-label"><span data-i18n="taskTitle">Titre</span><input id="taskTitle" name="title" required maxlength="120" data-i18n-placeholder="taskTitlePlaceholder" placeholder="Ex. Préparer la présentation"></label>
+    <div class="form-row"><label class="field-label"><span data-i18n="project">Projet</span><select id="taskProject" name="project"><option value="Studio">Studio</option><option value="Personnel" data-i18n="personalProject">Personnel</option><option value="Lancement" data-i18n="launchProject">Lancement</option></select></label><label class="field-label"><span data-i18n="dueDate">Échéance</span><input id="taskDue" name="due" type="date"></label></div>
+    <label class="field-label"><span data-i18n="priority">Priorité</span><select id="taskPriority" name="priority"><option value="normal" data-i18n="normal">Normale</option><option value="high" data-i18n="high">Haute</option></select></label>
+    <div class="dialog-actions"><button class="secondary-button" type="button" id="cancelTaskBtn" data-i18n="cancel">Annuler</button><button class="primary-button" type="submit" data-i18n="saveTask">Ajouter la tâche</button></div>
+  </form></dialog>
+  <script src="app.js"></script>
+</body>
+</html>

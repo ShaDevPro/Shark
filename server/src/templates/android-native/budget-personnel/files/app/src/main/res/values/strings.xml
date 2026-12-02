@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Budget perso</string>
+    <string name="loading">Chargement…</string>
+    <string name="budget_eyebrow">VOTRE ARGENT, EN TOUTE CLARTÉ</string>
+    <string name="budget_subtitle">Une vue simple pour garder le cap chaque mois.</string>
+    <string name="budget_monthly">BUDGET DU MOIS</string>
+    <string name="budget_spent">Dépensé : %1$s</string>
+    <string name="budget_left">Disponible : %1$s</string>
+    <string name="budget_income">Revenus</string>
+    <string name="budget_spending">Dépenses</string>
+    <string name="budget_recent">Activité récente</string>
+    <string name="movement_salary">Salaire mensuel</string>
+    <string name="movement_home">Loyer</string>
+    <string name="movement_groceries">Courses</string>
+    <string name="movement_transport">Transport</string>
+    <string name="movement_cafe">Café</string>
+    <string name="category_income">Revenu</string>
+    <string name="category_home">Logement</string>
+    <string name="category_food">Alimentation</string>
+    <string name="category_transport">Transport</string>
+</resources>

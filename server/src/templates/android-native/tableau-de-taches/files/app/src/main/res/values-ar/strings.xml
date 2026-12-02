@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">مهامي</string>
+    <string name="loading">جارٍ التحميل…</string>
+    <string name="task_greeting">مساحتك، على إيقاعك</string>
+    <string name="task_subtitle">خطوة تلو الأخرى، يمضي يومك إلى الأمام.</string>
+    <string name="task_progress">إنجازات اليوم</string>
+    <string name="task_progress_of">من أصل %1$d مهام مكتملة</string>
+    <string name="task_today">مهام اليوم</string>
+    <string name="task_review">مراجعة موجز المشروع</string>
+    <string name="task_plan">التخطيط للأسبوع</string>
+    <string name="task_walk">المشي في الخارج</string>
+    <string name="task_read">قراءة بضع صفحات</string>
+    <string name="category_work">العمل</string>
+    <string name="category_personal">شخصي</string>
+</resources>

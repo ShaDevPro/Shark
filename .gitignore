@@ -31,6 +31,7 @@
 
 # Separate reference project; keep it out of Shark's repository
 /builder-main/
+/emuly-main/
 
 # Operating system and editor files
 .DS_Store

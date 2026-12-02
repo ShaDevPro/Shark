@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Mes tâches</string>
+    <string name="loading">Chargement…</string>
+    <string name="task_greeting">VOTRE ESPACE, À VOTRE RYTHME</string>
+    <string name="task_subtitle">Un pas après l’autre, votre journée avance.</string>
+    <string name="task_progress">PROGRESSION DU JOUR</string>
+    <string name="task_progress_of">sur %1$d tâches terminées</string>
+    <string name="task_today">À faire aujourd’hui</string>
+    <string name="task_review">Relire le brief du projet</string>
+    <string name="task_plan">Préparer la semaine</string>
+    <string name="task_walk">Faire une pause dehors</string>
+    <string name="task_read">Lire quelques pages</string>
+    <string name="category_work">Travail</string>
+    <string name="category_personal">Personnel</string>
+</resources>

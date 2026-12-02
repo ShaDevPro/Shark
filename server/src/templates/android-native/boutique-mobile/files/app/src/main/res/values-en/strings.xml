@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">The good edit</string>
+    <string name="loading">Loading…</string>
+    <string name="shop_eyebrow">THOUGHTFUL EVERYDAY GOODS</string>
+    <string name="shop_subtitle">A small edit of things for every day.</string>
+    <string name="shop_cart">Your bag</string>
+    <string name="shop_cart_items">%1$d item(s)</string>
+    <string name="shop_featured">Picked for you</string>
+    <string name="shop_add">Add to bag</string>
+    <string name="product_tote">Everyday tote</string>
+    <string name="product_bottle">Linen bottle</string>
+    <string name="product_candle">Soft candle</string>
+    <string name="product_notebook">Pocket notebook</string>
+    <string name="product_accessory">Accessory</string>
+    <string name="product_home">Home</string>
+    <string name="product_stationery">Stationery</string>
+</resources>

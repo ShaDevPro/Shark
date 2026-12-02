@@ -1,7 +1,7 @@
 {
   "name": "shark",
   "version": "1.0.0",
-  "description": "Shark — créez des apps et des sites web avec l'IA (serveur local Node.js autonome, NVIDIA NIM / OpenRouter).",
+  "description": "Shark — créez des applications web et Android natives avec un agent IA local, outils de projet, recherche Web et exploration de dépôts GitHub.",
   "type": "module",
   "private": true,
   "main": "src/server.js",
@@ -12,14 +12,26 @@
     "dev:build-worker": "node --watch src/build-worker.js"
   },
   "engines": {
-    "node": ">=20.16.0 <21 || >=22.3.0"
+    "node": ">=20.19.0 <21 || >=22.12.0"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "4.0.112",
+    "@ai-sdk/google": "4.0.129",
+    "@ai-sdk/openai": "4.0.126",
+    "@ai-sdk/openai-compatible": "3.0.97",
+    "@ai-sdk/xai": "5.0.53",
+    "@vitejs/plugin-react": "6.3.0",
+    "ai": "7.0.185",
     "exceljs": "^4.4.0",
     "express": "^4.21.2",
     "mammoth": "^1.13.0",
     "nodemailer": "^10.6.1",
-    "pdf-parse": "^2.4.5"
+    "pdf-parse": "^2.4.5",
+    "playwright-core": "1.65.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.0",
+    "zod": "4.6.7"
   },
   "overrides": {
     "uuid": "^11.1.1"
